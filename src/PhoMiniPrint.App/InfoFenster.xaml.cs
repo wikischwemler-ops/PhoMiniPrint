@@ -2,19 +2,29 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Windows;
+using System.Net.Http;
 using System.Windows.Navigation;
 using PhoMiniPrint.Core;
 
 namespace PhoMiniPrint.App;
 
-/// <summary>Info-Fenster mit Version (MAJOR.MINOR.PATCH), Build-Datum und Lizenzhinweisen (F-11, FR-018).</summary>
+/// <summary>
+/// Info-Fenster mit Version (MAJOR.MINOR.PATCH), Build-Datum, Lizenzhinweisen (F-11, FR-018)
+/// und der Update-Prüfung auf Knopfdruck.
+/// </summary>
 public partial class InfoFenster : Window
 {
-    public InfoFenster()
+    private readonly string _version;
+    private ReleaseInfo? _neuesRelease;
+
+    /// <param name="updateSuchen">true: beim Öffnen sofort nach Updates suchen (Menü „Nach Updates suchen …“).</param>
+    public InfoFenster(bool updateSuchen = false)
     {
         InitializeComponent();
         var assembly = typeof(InfoFenster).Assembly;
         var version = Programmversion.Von(assembly);
+        _version = version;
+        if (updateSuchen) Loaded += (_, _) => Pruefen_Click(this, new RoutedEventArgs());
         VersionText.Text = $"Version {version}";
         VersionWert.Text = version;
         DatumWert.Text = assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
@@ -33,5 +43,74 @@ public partial class InfoFenster : Window
     {
         Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
         e.Handled = true;
+    }
+
+    private async void Pruefen_Click(object sender, RoutedEventArgs e)
+    {
+        PruefenKnopf.IsEnabled = false;
+        InstallierenKnopf.Visibility = Visibility.Collapsed;
+        StatusSetzen("Suche nach Updates …", null);
+        try
+        {
+            using var http = Updatepruefer.ClientErzeugen();
+            var ergebnis = await new Updatepruefer(http).PruefenAsync(_version);
+            _neuesRelease = ergebnis.Release;
+            var neu = ergebnis.Art == PruefErgebnisArt.NeuereVersion;
+            StatusSetzen(ergebnis.Meldung, ergebnis.Art switch
+            {
+                PruefErgebnisArt.Aktuell => "Erfolg",
+                PruefErgebnisArt.NeuereVersion => "Akzent",
+                PruefErgebnisArt.Fehler => "Fehler",
+                _ => null,
+            });
+            InstallierenKnopf.Visibility = neu ? Visibility.Visible : Visibility.Collapsed;
+            PruefenKnopf.Visibility = neu ? Visibility.Collapsed : Visibility.Visible;
+        }
+        catch (Exception ex)
+        {
+            StatusSetzen($"Update-Prüfung fehlgeschlagen: {ex.Message}", "Fehler");
+        }
+        finally
+        {
+            PruefenKnopf.IsEnabled = true;
+        }
+    }
+
+    private async void Installieren_Click(object sender, RoutedEventArgs e)
+    {
+        if (_neuesRelease is null) return;
+        InstallierenKnopf.IsEnabled = false;
+        DownloadBalken.Value = 0;
+        DownloadBalken.Visibility = Visibility.Visible;
+        StatusSetzen("Lade Installer herunter …", null);
+        try
+        {
+            using var http = Updatepruefer.ClientErzeugen();
+            var fortschritt = new Progress<double>(anteil =>
+            {
+                DownloadBalken.Value = anteil;
+                AktualisierungText.Text = $"Lade Installer herunter … {anteil * 100:0} %";
+            });
+            var installer = await new Updatepruefer(http).HerunterladenAsync(_neuesRelease, fortschritt);
+
+            StatusSetzen("Prüfsumme stimmt. Installer wird gestartet …", "Erfolg");
+            // Normal starten: Assistent sichtbar, der Nutzer klickt selbst durch (nie still installieren).
+            // UseShellExecute, damit Windows bei Bedarf nach Administratorrechten fragen kann.
+            Process.Start(new ProcessStartInfo(installer) { UseShellExecute = true });
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex)
+        {
+            DownloadBalken.Visibility = Visibility.Collapsed;
+            StatusSetzen(ex is AktualisierungsFehler ? ex.Message : $"Update fehlgeschlagen: {ex.Message}", "Fehler");
+            InstallierenKnopf.IsEnabled = true;
+            PruefenKnopf.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void StatusSetzen(string text, string? farbe)
+    {
+        AktualisierungText.Text = text;
+        AktualisierungText.Foreground = (System.Windows.Media.Brush)FindResource(farbe ?? "TextGedimmt");
     }
 }

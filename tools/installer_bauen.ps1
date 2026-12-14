@@ -2,6 +2,7 @@
 # 1. Version aus Directory.Build.props lesen (einzige Quelle, FR-018)
 # 2. dotnet publish: self-contained für win-x64, .NET-Laufzeit eingebaut
 # 3. Inno Setup (ISCC) mit Version und Quellordner aufrufen
+# 4. artefakte\SHA256SUMS.txt schreiben (für die Update-Prüfung im Programm)
 # Aufruf: powershell -ExecutionPolicy Bypass -File tools\installer_bauen.ps1
 
 $ErrorActionPreference = 'Stop'
@@ -33,4 +34,13 @@ Write-Host "Baue Installer mit $iscc ..."
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup ist fehlgeschlagen.' }
 
 $setup = Join-Path $wurzel "artefakte\PhoMiniPrint-Setup-$version.exe"
+# Prüfsummendatei im Format von sha256sum (Hex klein, zwei Leerzeichen, LF).
+# Wird zusammen mit dem Installer an jedes Release gehängt; das Programm installiert nur geprüfte Installer.
+$hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+$summen = Join-Path $wurzel 'artefakte\SHA256SUMS.txt'
+[System.IO.File]::WriteAllText($summen, "$hash  $(Split-Path -Leaf $setup)`n", (New-Object System.Text.UTF8Encoding($false)))
+
 Write-Host "Fertig: $setup ($([math]::Round((Get-Item $setup).Length / 1MB, 1)) MB)"
+Write-Host "Prüfsumme: $summen"
+Write-Host "Release: beide Dateien hochladen, z. B. gh release create v$version `"$setup`" `"$summen`""
+
