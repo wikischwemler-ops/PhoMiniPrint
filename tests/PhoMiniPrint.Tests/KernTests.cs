@@ -148,13 +148,18 @@ public class KernTests
     }
 
     [Fact]
-    public void Graues_Bild_haengt_vom_Regler_Staerke_fuer_Schwarz_ab()
+    public void Graues_Bild_wird_gerastert_und_haengt_von_seiner_Intensitaet_ab()
     {
         var bild = new BildElement(Einfarbig(10, 10, Color.FromRgb(128, 128, 128))) { X = 2, Y = 5, Breite = 10, Hoehe = 10 };
         var etikett = EtikettMit(20, new Raender(1, 1, 1, 1), bild);
 
-        Assert.Equal(0, Schwarzbereich(Renderer.Rastern(etikett, 40)).Anzahl);
-        Assert.InRange(Schwarzbereich(Renderer.Rastern(etikett, 60)).Anzahl, 79 * 79, 81 * 81);
+        // Mittleres Grau: etwa die Hälfte der 80 × 80 Punkte, unabhängig vom Text-Regler.
+        var mitte = Schwarzbereich(Renderer.Rastern(etikett, 50)).Anzahl;
+        Assert.InRange(mitte, 6400 * 0.4, 6400 * 0.6);
+        Assert.Equal(mitte, Schwarzbereich(Renderer.Rastern(etikett, 10)).Anzahl);
+
+        bild.Wandlung = bild.Wandlung with { Intensitaet = 80 };
+        Assert.True(Schwarzbereich(Renderer.Rastern(etikett, 50)).Anzahl > mitte * 1.3);
     }
 
     [Fact]

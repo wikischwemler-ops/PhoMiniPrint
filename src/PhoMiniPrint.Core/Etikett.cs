@@ -69,6 +69,9 @@ public sealed class BildElement : Element
 
     public System.Windows.Media.Imaging.BitmapSource Quelle { get; }
 
+    /// <summary>Einstellungen des Bildkonverters für dieses Bild.</summary>
+    public Bildeinstellungen Wandlung { get; set; } = Bildeinstellungen.Standard;
+
     /// <summary>Seitenverhältnis Breite ÷ Höhe des Bildes vor der Drehung.</summary>
     public double Seitenverhaeltnis => (double)Quelle.PixelWidth / Quelle.PixelHeight;
 }
