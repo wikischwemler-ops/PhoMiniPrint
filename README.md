@@ -25,7 +25,7 @@
 
 ## Stand
 
-✅ **Version 1.0.0** – alle Meilensteine M0–M8 umgesetzt, Abnahme siehe [docs/ABNAHME.md](docs/ABNAHME.md). Exakter Druck 40 × 40 mm am Gerät bestätigt. Installer: `tools/installer_bauen.ps1`.
+✅ **Version 1.0.1** – alle Meilensteine M0–M8 umgesetzt, Abnahme siehe [docs/ABNAHME.md](docs/ABNAHME.md). Neu in 1.0.1: Update-Prüfung auf Knopfdruck. Exakter Druck 40 × 40 mm am Gerät bestätigt. Installer: `tools/installer_bauen.ps1`.
 
 ```bash
 dotnet build PhoMiniPrint.slnx
