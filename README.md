@@ -49,7 +49,13 @@ Voraussetzungen: .NET 10 SDK und [Inno Setup 6](https://jrsoftware.org/isinfo.ph
 powershell -ExecutionPolicy Bypass -File tools/installer_bauen.ps1
 ```
 
-Ergebnis: `artefakte/PhoMiniPrint-Setup-<Version>.exe`, mit eingebauter .NET-Laufzeit. Die Versionsnummer steht nur in `Directory.Build.props`. Das Programm-Icon wird mit `tools/icon_erzeugen.ps1` aus `src/PhoMiniPrint.App/Ressourcen/ProgrammIcon.xaml` erzeugt.
+Ergebnis: `artefakte/PhoMiniPrint-Setup-<Version>.exe`, mit eingebauter .NET-Laufzeit, und `artefakte/SHA256SUMS.txt`. **Beide Dateien gehören an jedes Release** (sonst verweigert die Update-Funktion die Installation), z. B. `gh release create v<Version> artefakte/PhoMiniPrint-Setup-<Version>.exe artefakte/SHA256SUMS.txt`. Die Versionsnummer steht nur in `Directory.Build.props`. Das Programm-Icon wird mit `tools/icon_erzeugen.ps1` aus `src/PhoMiniPrint.App/Ressourcen/ProgrammIcon.xaml` erzeugt.
+
+## Updates
+
+Unter **Hilfe → Nach Updates suchen …** (oder im Info-Fenster) fragt PhoMiniPrint auf Knopfdruck das neueste [GitHub-Release](https://github.com/wikischwemler-ops/PhoMiniPrint/releases) ab – nie im Hintergrund, ohne Konto und ohne persönliche Daten. Ist eine neuere Version da, lädt **Herunterladen und installieren** den Installer nach `%TEMP%`, prüft ihn gegen die `SHA256SUMS.txt` des Releases und startet den Setup-Assistenten, durch den man selbst klickt; PhoMiniPrint beendet sich dabei. Fehlt die Prüfsumme oder stimmt sie nicht, wird nichts installiert.
+
+<img src="docs/bilder/update-pruefung.png" alt="Update-Bereich im Info-Fenster: Version 1.0.0 ist verfügbar, Knopf Herunterladen und installieren" width="480">
 
 ## Hintergrund
 

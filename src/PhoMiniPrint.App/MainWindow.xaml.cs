@@ -456,6 +456,8 @@ public partial class MainWindow : Window
 
     private void Info_Click(object sender, RoutedEventArgs e) => new InfoFenster { Owner = this }.ShowDialog();
 
+    private void UpdateSuchen_Click(object sender, RoutedEventArgs e) => new InfoFenster(updateSuchen: true) { Owner = this }.ShowDialog();
+
     // ---------- Drucker ----------
 
     private async void DruckerSuchen_Click(object sender, RoutedEventArgs e)

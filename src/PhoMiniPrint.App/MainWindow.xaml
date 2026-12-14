@@ -41,6 +41,7 @@
                 <MenuItem Header="Kalibrierung _zurücksetzen" Click="KalibrierungZuruecksetzen_Click" />
             </MenuItem>
             <MenuItem Header="_Hilfe">
+                <MenuItem Header="Nach _Updates suchen …" Click="UpdateSuchen_Click" />
                 <MenuItem Header="Über _PhoMiniPrint …" Click="Info_Click" />
             </MenuItem>
         </Menu>
