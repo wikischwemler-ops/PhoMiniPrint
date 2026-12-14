@@ -12,6 +12,16 @@ namespace PhoMiniPrint.Core;
 /// </summary>
 public static class Renderer
 {
+    /// <summary>
+    /// Letztes Rasterergebnis je Bild: Verschieben von Text oder der Regler „Stärke für Schwarz“
+    /// wandeln die Bilder nicht neu um. Hängt am Bildelement und verschwindet mit ihm.
+    /// </summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BildElement, BildErgebnis> Zwischenspeicher = new();
+
+    private sealed record BildSchluessel(BitmapSource Quelle, double X, double Y, double Breite, double Hoehe, Drehung Drehung, double Fx, double Fy, Bildeinstellungen Wandlung);
+
+    private sealed record BildErgebnis(BildSchluessel Schluessel, bool[] Schwarz);
+
     /// <summary>Millimeter je typografischem Punkt.</summary>
     public const double MmProPt = 25.4 / 72.0;
 
@@ -73,7 +83,18 @@ public static class Renderer
 
                 var b = x1 - x0;
                 var h = y1 - y0;
-                var schwarz = Bildwandlung.Wandeln(EbeneRendern(b, h, x0, y0, fx, fy, [bild]), b, h, bild.Wandlung);
+                var schluessel = new BildSchluessel(bild.Quelle, bild.X, bild.Y, bild.Breite, bild.Hoehe, bild.Drehung, fx, fy, bild.Wandlung);
+                bool[] schwarz;
+                if (Zwischenspeicher.TryGetValue(bild, out var gespeichert) && gespeichert.Schluessel == schluessel)
+                {
+                    schwarz = gespeichert.Schwarz;
+                }
+                else
+                {
+                    schwarz = Bildwandlung.Wandeln(EbeneRendern(b, h, x0, y0, fx, fy, [bild]), b, h, bild.Wandlung);
+                    Zwischenspeicher.AddOrUpdate(bild, new BildErgebnis(schluessel, schwarz));
+                }
+
                 for (var y = 0; y < h; y++)
                 {
                     for (var x = 0; x < b; x++)

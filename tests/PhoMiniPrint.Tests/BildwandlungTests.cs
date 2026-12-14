@@ -125,6 +125,24 @@ public class BildwandlungTests
     }
 
     [Fact]
+    public void Duenne_Linien_bleiben_erhalten()
+    {
+        // Feine Striche (1 und 2 Punkte breit) neben einer großen Fläche, wie bei kleinen Logos oder Schrift.
+        var p = Bild((x, y) =>
+            InScheibe(x, y) ? (byte)40
+            : x == 5 && y is > 5 and < 55 ? (byte)30
+            : x is 10 or 11 && y is > 5 and < 55 ? (byte)30
+            : y == 57 && x is > 20 and < 60 ? (byte)30
+            : (byte)240);
+
+        var s = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Standard);
+
+        Assert.True(Zaehlen(s, (x, y) => x == 5 && y is > 5 and < 55) >= 45, "1-Punkt-Strich senkrecht fehlt.");
+        Assert.True(Zaehlen(s, (x, y) => x is 10 or 11 && y is > 5 and < 55) >= 90, "2-Punkt-Strich fehlt.");
+        Assert.True(Zaehlen(s, (x, y) => y == 57 && x is > 20 and < 60) >= 35, "1-Punkt-Strich waagerecht fehlt.");
+    }
+
+    [Fact]
     public void Grafik_ist_eine_feste_Schwelle()
     {
         var grau = Enumerable.Range(0, 10).Select(i => i * 28.0).ToArray();

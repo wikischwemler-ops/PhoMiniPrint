@@ -138,7 +138,7 @@ public static class Bildwandlung
 
         if (einstellungen.Umriss)
         {
-            UmrissZeichnen(objekt, hintergrund, breite, hoehe, schwarz);
+            UmrissZeichnen(objekt, hintergrund, objektGrau, breite, hoehe, schwarz);
         }
 
         return schwarz;
@@ -255,11 +255,11 @@ public static class Bildwandlung
             objekt[i] = innen[i] && !hg[i];
         }
 
-        // Fransen entfernen und kleine Löcher schließen (Öffnen, dann Schließen).
-        objekt = Morph(objekt, innen, breite, hoehe, wachsen: false);
+        // Kleine Löcher schließen, einzelne Krümel entfernen. Kein „Öffnen“: das würde feine
+        // Striche (1–2 Punkte breit) aus dem Objekt löschen.
         objekt = Morph(objekt, innen, breite, hoehe, wachsen: true);
-        objekt = Morph(objekt, innen, breite, hoehe, wachsen: true);
         objekt = Morph(objekt, innen, breite, hoehe, wachsen: false);
+        KleineInselnEntfernen(objekt, breite, hoehe, MinInselPunkte);
 
         // Kein klares Objekt (einfarbiges Bild, reiner Verlauf, nur Reste unter 8 %): ganzes Bild verwenden.
         var anzahlObjekt = objekt.Count(o => o);
@@ -269,6 +269,62 @@ public static class Bildwandlung
         }
 
         return objekt;
+    }
+
+    /// <summary>Objektteile mit weniger Punkten gelten als Rauschen des Hintergrunds.</summary>
+    public const int MinInselPunkte = 4;
+
+    /// <summary>Entfernt zusammenhängende Objektteile (8er-Nachbarschaft) mit weniger als <paramref name="mindestens"/> Punkten.</summary>
+    private static void KleineInselnEntfernen(bool[] maske, int breite, int hoehe, int mindestens)
+    {
+        var besucht = new bool[maske.Length];
+        var teil = new List<int>();
+        var stapel = new Stack<int>();
+        for (var start = 0; start < maske.Length; start++)
+        {
+            if (!maske[start] || besucht[start])
+            {
+                continue;
+            }
+
+            teil.Clear();
+            besucht[start] = true;
+            stapel.Push(start);
+            while (stapel.Count > 0)
+            {
+                var i = stapel.Pop();
+                teil.Add(i);
+                var x = i % breite;
+                var y = i / breite;
+                for (var dy = -1; dy <= 1; dy++)
+                {
+                    for (var dx = -1; dx <= 1; dx++)
+                    {
+                        var xx = x + dx;
+                        var yy = y + dy;
+                        if (xx < 0 || yy < 0 || xx >= breite || yy >= hoehe)
+                        {
+                            continue;
+                        }
+
+                        var j = (yy * breite) + xx;
+                        if (maske[j] && !besucht[j])
+                        {
+                            besucht[j] = true;
+                            stapel.Push(j);
+                        }
+                    }
+                }
+            }
+
+            if (teil.Count < mindestens)
+            {
+                foreach (var i in teil)
+                {
+                    maske[i] = false;
+                }
+            }
+        }
     }
 
     private static bool[] Morph(bool[] maske, bool[] innen, int breite, int hoehe, bool wachsen)
@@ -498,23 +554,51 @@ public static class Bildwandlung
         }
     }
 
-    /// <summary>Objektpunkte, die an Hintergrund innerhalb des Bildes grenzen, werden schwarz.</summary>
-    private static void UmrissZeichnen(bool[] objekt, bool[] hintergrund, int breite, int hoehe, bool[] schwarz)
+    /// <summary>
+    /// Objektpunkte, die an Hintergrund innerhalb des Bildes grenzen, werden schwarz – aber nur dort,
+    /// wo das Objekt innen hell ist (z. B. Gesicht vor hellem Grund). Dunkle Striche und Schrift
+    /// brauchen keinen Umriss; er würde sie nur fetter und doppelt aussehen lassen.
+    /// </summary>
+    private static void UmrissZeichnen(bool[] objekt, bool[] hintergrund, double[] objektGrau, int breite, int hoehe, bool[] schwarz)
     {
         for (var y = 0; y < hoehe; y++)
         {
             for (var x = 0; x < breite; x++)
             {
                 var i = (y * breite) + x;
-                if (objekt[i]
-                    && ((x > 0 && hintergrund[i - 1]) || (x < breite - 1 && hintergrund[i + 1])
-                        || (y > 0 && hintergrund[i - breite]) || (y < hoehe - 1 && hintergrund[i + breite])))
+                if (!objekt[i]
+                    || !((x > 0 && hintergrund[i - 1]) || (x < breite - 1 && hintergrund[i + 1])
+                         || (y > 0 && hintergrund[i - breite]) || (y < hoehe - 1 && hintergrund[i + breite])))
+                {
+                    continue;
+                }
+
+                double summe = 0;
+                var anzahl = 0;
+                for (var dy = -2; dy <= 2; dy++)
+                {
+                    for (var dx = -2; dx <= 2; dx++)
+                    {
+                        var xx = x + dx;
+                        var yy = y + dy;
+                        if (xx >= 0 && yy >= 0 && xx < breite && yy < hoehe && objekt[(yy * breite) + xx])
+                        {
+                            summe += objektGrau[(yy * breite) + xx];
+                            anzahl++;
+                        }
+                    }
+                }
+
+                if (anzahl >= 6 && summe / anzahl > UmrissAbHelligkeit)
                 {
                     schwarz[i] = true;
                 }
             }
         }
     }
+
+    /// <summary>Umriss nur, wo das Objekt am Rand im Mittel heller als dieser Ton ist.</summary>
+    public const double UmrissAbHelligkeit = 140;
 
     private static int Stufe(double wert) => Math.Clamp((int)wert, 0, 255);
 }
