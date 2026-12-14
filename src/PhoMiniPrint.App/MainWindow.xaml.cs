@@ -30,6 +30,9 @@ public partial class MainWindow : Window
     private readonly Druckerverbindung _drucker;
     private Druckerstatus _druckerstatus = Druckerstatus.Unverbunden;
 
+    /// <summary>Regler des Bildkonverters werden gerade aus dem Bild gesetzt, nicht vom Benutzer.</summary>
+    private bool _wandlungAnzeigen;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -47,6 +50,11 @@ public partial class MainWindow : Window
             EinstellungenSpeichern();
         };
         DichteRegler.WertGeaendert += (_, _) => EinstellungenSpeichern();
+        foreach (var regler in new[] { ErkennungRegler, IntensitaetRegler, KontrastRegler, AusgleichRegler, DetailsRegler, HintergrundRegler })
+        {
+            regler.WertGeaendert += (_, _) => BildWandlung_Geaendert(regler, new RoutedEventArgs());
+        }
+
         EinstellungenLaden();
 
         _drucker = new Druckerverbindung(() => _einstellungen.LetzterDrucker);
@@ -197,6 +205,69 @@ public partial class MainWindow : Window
         Drehen90.IsChecked = e?.Drehung == Drehung.Grad90;
         Drehen180.IsChecked = e?.Drehung == Drehung.Grad180;
         Drehen270.IsChecked = e?.Drehung == Drehung.Grad270;
+        BildKarte.Visibility = e is BildElement ? Visibility.Visible : Visibility.Collapsed;
+        if (e is BildElement bild)
+        {
+            BildWandlungAnzeigen(bild.Wandlung);
+        }
+    }
+
+    // ---------- Bildkonverter ----------
+
+    private void BildWandlungAnzeigen(Bildeinstellungen w)
+    {
+        _wandlungAnzeigen = true;
+        ErkennungRegler.Wert = w.Erkennung;
+        UmrissFeld.IsChecked = w.Umriss;
+        IntensitaetRegler.Wert = w.Intensitaet;
+        KontrastRegler.Wert = w.Kontrast;
+        AusgleichRegler.Wert = w.Ausgleich;
+        DetailsRegler.Wert = w.Details;
+        VerfahrenAtkinson.IsChecked = w.Verfahren == Rasterverfahren.Atkinson;
+        VerfahrenFloyd.IsChecked = w.Verfahren == Rasterverfahren.FloydSteinberg;
+        VerfahrenGrafik.IsChecked = w.Verfahren == Rasterverfahren.Grafik;
+        HintergrundWeiss.IsChecked = w.Hintergrund == Hintergrundart.Weiss;
+        HintergrundFlaeche.IsChecked = w.Hintergrund == Hintergrundart.Flaeche;
+        HintergrundBild.IsChecked = w.Hintergrund == Hintergrundart.Bild;
+        HintergrundRegler.Wert = w.HintergrundWert;
+        HintergrundRegler.Titel = w.Hintergrund == Hintergrundart.Bild ? "Stärke" : "Ton";
+        HintergrundRegler.IsEnabled = w.Hintergrund != Hintergrundart.Weiss;
+        _wandlungAnzeigen = false;
+    }
+
+    private void BildWandlung_Geaendert(object sender, RoutedEventArgs e)
+    {
+        if (_wandlungAnzeigen || !IsInitialized || Ansicht?.Auswahl is not BildElement bild)
+        {
+            return;
+        }
+
+        bild.Wandlung = new Bildeinstellungen
+        {
+            Erkennung = ErkennungRegler.Wert,
+            Umriss = UmrissFeld.IsChecked == true,
+            Intensitaet = IntensitaetRegler.Wert,
+            Kontrast = KontrastRegler.Wert,
+            Ausgleich = AusgleichRegler.Wert,
+            Details = DetailsRegler.Wert,
+            Verfahren = VerfahrenFloyd.IsChecked == true ? Rasterverfahren.FloydSteinberg
+                : VerfahrenGrafik.IsChecked == true ? Rasterverfahren.Grafik : Rasterverfahren.Atkinson,
+            Hintergrund = HintergrundFlaeche.IsChecked == true ? Hintergrundart.Flaeche
+                : HintergrundBild.IsChecked == true ? Hintergrundart.Bild : Hintergrundart.Weiss,
+            HintergrundWert = HintergrundRegler.Wert,
+        };
+        BildWandlungAnzeigen(bild.Wandlung);
+        AktualisierenPlanen();
+    }
+
+    private void BildWandlungZuruecksetzen_Click(object sender, RoutedEventArgs e)
+    {
+        if (Ansicht.Auswahl is BildElement bild)
+        {
+            bild.Wandlung = Bildeinstellungen.Standard;
+            BildWandlungAnzeigen(bild.Wandlung);
+            AktualisierenPlanen();
+        }
     }
 
     private void ElementGroesseUebernehmen(bool breite)

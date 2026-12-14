@@ -20,6 +20,7 @@
 - Ränder links, rechts, oben und unten einzeln einstellbar
 - **Kalibrierung** mit Testseite, Werte werden gespeichert
 - **Text mit Symbolen** drucken
+- **Bildkonverter**: Objekt und Hintergrund werden getrennt in Graustufen umgesetzt und gerastert, damit Fotos erkennbar bleiben
 - Verbindung über **Bluetooth**, Oberfläche komplett auf **Deutsch**
 - Windows 11, Auslieferung als **Installer**, C# mit .NET (WPF)
 
@@ -40,6 +41,18 @@ dotnet test PhoMiniPrint.slnx
 | [Architektur](docs/ARCHITECTURE.md) | Komponenten, Maßsystem, T02-Protokoll |
 | [Umsetzungsplan](docs/IMPLEMENTATION_PLAN.md) | Meilensteine M0–M8 |
 | [Analyse](docs/ANALYSIS_SUMMARY.md) · [Offene Fragen](docs/OPEN_QUESTIONS.md) · [Eingabe](docs/REQUIREMENTS_INPUT.md) · [Entwurf](docs/REQUIREMENTS_DRAFT.md) | Herleitung |
+
+## Bildkonverter
+
+Ein Thermodrucker kennt nur Schwarz und Weiß. Damit Fotos und Grafiken trotzdem erkennbar bleiben, wandelt PhoMiniPrint jedes Bild in Druckauflösung (8 Punkte/mm) so um:
+
+1. **Objekt erkennen** – vom Bildrand aus wird der Hintergrund gesucht (folgt auch Verläufen wie Himmel); der Rest ist das Objekt. Findet sich kein klares Objekt, gilt das ganze Bild als Objekt.
+2. **Graustufen getrennt gewichten** – das Objekt nutzt den vollen Bereich von Weiß bis Schwarz (Tonwert-Ausgleich nur über das Objekt), helle Flächen wie Haut behalten Zeichnung. Der Hintergrund bleibt **weiß**, wird eine ruhige **Fläche** in einem wählbaren Grau oder bleibt abgeschwächt als **Bild** sichtbar.
+3. **Rastern** – Objekt mit Fehlerstreuung (Atkinson oder Floyd–Steinberg) oder als **Grafik** mit fester Schwelle für Logos; auf Wunsch mit Umrisslinie.
+
+Die Regler stehen unter **BILDKONVERTER**, sobald ein Bild ausgewählt ist, und gelten je Bild. Die Bandansicht zeigt sofort das Druckergebnis. Text wird weiterhin scharf über **Stärke für Schwarz** gedruckt.
+
+<img src="docs/bilder/bildkonverter.png" alt="Bandansicht mit gerastertem Demo-Porträt und Karte Bildkonverter mit Reglern für Hintergrund-Erkennung, Intensität, Kontrast, Tonwert-Ausgleich und Details" width="720">
 
 ## Installer bauen
 

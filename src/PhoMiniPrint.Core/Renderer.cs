@@ -12,6 +12,16 @@ namespace PhoMiniPrint.Core;
 /// </summary>
 public static class Renderer
 {
+    /// <summary>
+    /// Letztes Rasterergebnis je Bild: Verschieben von Text oder der Regler „Stärke für Schwarz“
+    /// wandeln die Bilder nicht neu um. Hängt am Bildelement und verschwindet mit ihm.
+    /// </summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BildElement, BildErgebnis> Zwischenspeicher = new();
+
+    private sealed record BildSchluessel(BitmapSource Quelle, double X, double Y, double Breite, double Hoehe, Drehung Drehung, double Fx, double Fy, Bildeinstellungen Wandlung);
+
+    private sealed record BildErgebnis(BildSchluessel Schluessel, bool[] Schwarz);
+
     /// <summary>Millimeter je typografischem Punkt.</summary>
     public const double MmProPt = 25.4 / 72.0;
 
@@ -32,42 +42,99 @@ public static class Renderer
         {
             var zeilen = Math.Max(1, Layout.MmZuPunkten(etikett.Laenge, kalibrierung.FaktorLaenge));
             var spalten = T02Geraet.DruckbreitePunkte;
+            var fx = T02Geraet.PunkteProMm * kalibrierung.FaktorLaenge;
+            var fy = T02Geraet.PunkteProMm * kalibrierung.FaktorHoehe;
+            var raster = new Rasterbild(spalten, zeilen);
 
-            // Etikett-Raum (mm) → Bitmap: x = Länge, y = bedruckbare Höhe.
-            var visual = new DrawingVisual();
-            using (var dc = visual.RenderOpen())
+            // Bitmap: x = Länge, y = bedruckbare Höhe. Rasterspalte = spalten − 1 − y.
+            void Setzen(int x, int y) => raster[spalten - 1 - y, x] = true;
+
+            // Text: scharf über die Schwelle „Stärke für Schwarz“.
+            var texte = etikett.Elemente.OfType<TextElement>().ToList();
+            if (texte.Count > 0)
             {
-                dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, zeilen, spalten));
-                dc.PushTransform(new ScaleTransform(
-                    T02Geraet.PunkteProMm * kalibrierung.FaktorLaenge,
-                    T02Geraet.PunkteProMm * kalibrierung.FaktorHoehe));
-                dc.PushTransform(new TranslateTransform(0, -Etikett.UnbedruckbarMm));
-                Zeichnen(dc, etikett);
-                dc.Pop();
-                dc.Pop();
+                var pixel = EbeneRendern(zeilen, spalten, 0, 0, fx, fy, texte);
+                var schwelle = 255.0 * staerkeSchwarzProzent / 100.0;
+                for (var y = 0; y < spalten; y++)
+                {
+                    for (var x = 0; x < zeilen; x++)
+                    {
+                        var i = ((y * zeilen) + x) * 4;
+                        var weiss = 255 - pixel[i + 3];
+                        if (IstSchwarz((byte)(pixel[i + 2] + weiss), (byte)(pixel[i + 1] + weiss), (byte)(pixel[i] + weiss), schwelle))
+                        {
+                            Setzen(x, y);
+                        }
+                    }
+                }
             }
 
-            var bitmap = new RenderTargetBitmap(zeilen, spalten, 96, 96, PixelFormats.Pbgra32);
-            bitmap.Render(visual);
-            var pixel = new byte[zeilen * spalten * 4];
-            bitmap.CopyPixels(pixel, zeilen * 4, 0);
-
-            var schwelle = 255.0 * staerkeSchwarzProzent / 100.0;
-            var raster = new Rasterbild(spalten, zeilen);
-            for (var y = 0; y < spalten; y++)
+            // Bilder: jedes in seinem Ausschnitt, mit eigenem Bildkonverter (Objekt/Hintergrund, Rastern).
+            foreach (var bild in etikett.Elemente.OfType<BildElement>())
             {
-                for (var x = 0; x < zeilen; x++)
+                var x0 = Math.Clamp((int)Math.Floor(bild.X * fx), 0, zeilen);
+                var x1 = Math.Clamp((int)Math.Ceiling(bild.Rechts * fx), 0, zeilen);
+                var y0 = Math.Clamp((int)Math.Floor((bild.Y - Etikett.UnbedruckbarMm) * fy), 0, spalten);
+                var y1 = Math.Clamp((int)Math.Ceiling((bild.Unten - Etikett.UnbedruckbarMm) * fy), 0, spalten);
+                if (x1 <= x0 || y1 <= y0)
                 {
-                    var i = ((y * zeilen) + x) * 4;
-                    if (IstSchwarz(pixel[i + 2], pixel[i + 1], pixel[i], schwelle))
+                    continue;
+                }
+
+                var b = x1 - x0;
+                var h = y1 - y0;
+                var schluessel = new BildSchluessel(bild.Quelle, bild.X, bild.Y, bild.Breite, bild.Hoehe, bild.Drehung, fx, fy, bild.Wandlung);
+                bool[] schwarz;
+                if (Zwischenspeicher.TryGetValue(bild, out var gespeichert) && gespeichert.Schluessel == schluessel)
+                {
+                    schwarz = gespeichert.Schwarz;
+                }
+                else
+                {
+                    schwarz = Bildwandlung.Wandeln(EbeneRendern(b, h, x0, y0, fx, fy, [bild]), b, h, bild.Wandlung);
+                    Zwischenspeicher.AddOrUpdate(bild, new BildErgebnis(schluessel, schwarz));
+                }
+
+                for (var y = 0; y < h; y++)
+                {
+                    for (var x = 0; x < b; x++)
                     {
-                        raster[spalten - 1 - y, x] = true;
+                        if (schwarz[(y * b) + x])
+                        {
+                            Setzen(x0 + x, y0 + y);
+                        }
                     }
                 }
             }
 
             return raster;
         });
+    }
+
+    /// <summary>
+    /// Rendert Elemente in einen Ausschnitt der Druck-Bitmap (Pbgra32, transparenter Grund).
+    /// Bilder werden hochwertig verkleinert, damit Fotos vor dem Rastern nicht flimmern.
+    /// </summary>
+    private static byte[] EbeneRendern(int breite, int hoehe, int x0, int y0, double fx, double fy, IEnumerable<Element> elemente)
+    {
+        var visual = new DrawingVisual();
+        RenderOptions.SetBitmapScalingMode(visual, BitmapScalingMode.HighQuality);
+        using (var dc = visual.RenderOpen())
+        {
+            dc.PushTransform(new TranslateTransform(-x0, -y0));
+            dc.PushTransform(new ScaleTransform(fx, fy));
+            dc.PushTransform(new TranslateTransform(0, -Etikett.UnbedruckbarMm));
+            ElementeZeichnen(dc, elemente);
+            dc.Pop();
+            dc.Pop();
+            dc.Pop();
+        }
+
+        var bitmap = new RenderTargetBitmap(breite, hoehe, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        var pixel = new byte[breite * hoehe * 4];
+        bitmap.CopyPixels(pixel, breite * 4, 0);
+        return pixel;
     }
 
     /// <summary>Helligkeit 0–255 (ITU-R BT.601); schwarz, wenn dunkler als die Schwelle.</summary>
@@ -79,7 +146,12 @@ public static class Renderer
     {
         ArgumentNullException.ThrowIfNull(dc);
         ArgumentNullException.ThrowIfNull(etikett);
-        foreach (var element in etikett.Elemente)
+        ElementeZeichnen(dc, etikett.Elemente);
+    }
+
+    private static void ElementeZeichnen(DrawingContext dc, IEnumerable<Element> elemente)
+    {
+        foreach (var element in elemente)
         {
             // Lokales Kästchen vor der Drehung; bei 90°/270° sind Breite und Höhe vertauscht.
             var quer = element.Drehung is Drehung.Grad90 or Drehung.Grad270;
