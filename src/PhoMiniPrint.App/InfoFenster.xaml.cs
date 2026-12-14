@@ -93,9 +93,10 @@ public partial class InfoFenster : Window
             var installer = await pruefer.HerunterladenAsync(_neuesTag, fortschritt);
 
             StatusSetzen("Prüfsumme stimmt. Installer wird gestartet …", "Erfolg");
+            DownloadBalken.Visibility = Visibility.Collapsed;
             // Normal starten: Assistent sichtbar, der Nutzer klickt selbst durch (nie still installieren).
-            // UseShellExecute, damit Windows bei Bedarf nach Administratorrechten fragen kann.
-            Process.Start(new ProcessStartInfo(installer) { UseShellExecute = true });
+            // Sein Fenster wird ganz nach vorne geholt; erst danach beendet sich PhoMiniPrint.
+            await InstallerStart.StartenUndNachVorneAsync(installer, TimeSpan.FromSeconds(20));
             Application.Current.Shutdown();
         }
         catch (Exception ex)

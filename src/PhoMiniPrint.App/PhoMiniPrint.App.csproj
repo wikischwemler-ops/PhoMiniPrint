@@ -11,6 +11,8 @@
     <Description>PhoMiniPrint – exakt drucken auf dem Phomemo T02</Description>
     <!-- Nur deutsche Sprachressourcen des Frameworks ausliefern (NFR-001), spart Platz im Installer. -->
     <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+    <!-- LibraryImport (Windows-Aufrufe, um den Installer nach vorne zu holen) erzeugt Code mit Zeigern. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
