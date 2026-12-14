@@ -53,7 +53,7 @@ Ergebnis: `artefakte/PhoMiniPrint-Setup-<Version>.exe`, mit eingebauter .NET-Lau
 
 ## Updates
 
-Unter **Hilfe → Nach Updates suchen …** (oder im Info-Fenster) fragt PhoMiniPrint auf Knopfdruck das neueste [GitHub-Release](https://github.com/wikischwemler-ops/PhoMiniPrint/releases) ab – nie im Hintergrund, ohne Konto und ohne persönliche Daten. Ist eine neuere Version da, lädt **Herunterladen und installieren** den Installer nach `%TEMP%`, prüft ihn gegen die `SHA256SUMS.txt` des Releases und startet den Setup-Assistenten, durch den man selbst klickt; PhoMiniPrint beendet sich dabei. Fehlt die Prüfsumme oder stimmt sie nicht, wird nichts installiert.
+Unter **Hilfe → Nach Updates suchen …** (oder im Info-Fenster) fragt PhoMiniPrint auf Knopfdruck das neueste [GitHub-Release](https://github.com/wikischwemler-ops/PhoMiniPrint/releases) ab – nie im Hintergrund, ohne Konto und ohne persönliche Daten. Dafür dient die Weiterleitung von `releases/latest` auf das Release-Tag, nicht die GitHub-API (die erlaubt ohne Anmeldung nur 60 Anfragen pro Stunde). Ist eine neuere Version da, lädt **Herunterladen und installieren** die `SHA256SUMS.txt` des Releases und den darin genannten Installer nach `%TEMP%`, prüft die Prüfsumme und startet den Setup-Assistenten, durch den man selbst klickt; PhoMiniPrint beendet sich dabei. Fehlt die Prüfsumme oder stimmt sie nicht, wird nichts installiert.
 
 <img src="docs/bilder/update-pruefung.png" alt="Update-Bereich im Info-Fenster: Version 1.0.0 ist verfügbar, Knopf Herunterladen und installieren" width="480">
 

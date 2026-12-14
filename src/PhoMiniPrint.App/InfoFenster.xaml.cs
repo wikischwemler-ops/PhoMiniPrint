@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Windows;
-using System.Net.Http;
 using System.Windows.Navigation;
 using PhoMiniPrint.Core;
 
@@ -15,7 +14,7 @@ namespace PhoMiniPrint.App;
 public partial class InfoFenster : Window
 {
     private readonly string _version;
-    private ReleaseInfo? _neuesRelease;
+    private string? _neuesTag;
 
     /// <param name="updateSuchen">true: beim Öffnen sofort nach Updates suchen (Menü „Nach Updates suchen …“).</param>
     public InfoFenster(bool updateSuchen = false)
@@ -52,9 +51,9 @@ public partial class InfoFenster : Window
         StatusSetzen("Suche nach Updates …", null);
         try
         {
-            using var http = Updatepruefer.ClientErzeugen();
-            var ergebnis = await new Updatepruefer(http).PruefenAsync(_version);
-            _neuesRelease = ergebnis.Release;
+            using var pruefer = Updatepruefer.Erzeugen();
+            var ergebnis = await pruefer.PruefenAsync(_version);
+            _neuesTag = ergebnis.Tag;
             var neu = ergebnis.Art == PruefErgebnisArt.NeuereVersion;
             StatusSetzen(ergebnis.Meldung, ergebnis.Art switch
             {
@@ -78,20 +77,20 @@ public partial class InfoFenster : Window
 
     private async void Installieren_Click(object sender, RoutedEventArgs e)
     {
-        if (_neuesRelease is null) return;
+        if (_neuesTag is null) return;
         InstallierenKnopf.IsEnabled = false;
         DownloadBalken.Value = 0;
         DownloadBalken.Visibility = Visibility.Visible;
         StatusSetzen("Lade Installer herunter …", null);
         try
         {
-            using var http = Updatepruefer.ClientErzeugen();
+            using var pruefer = Updatepruefer.Erzeugen();
             var fortschritt = new Progress<double>(anteil =>
             {
                 DownloadBalken.Value = anteil;
                 AktualisierungText.Text = $"Lade Installer herunter … {anteil * 100:0} %";
             });
-            var installer = await new Updatepruefer(http).HerunterladenAsync(_neuesRelease, fortschritt);
+            var installer = await pruefer.HerunterladenAsync(_neuesTag, fortschritt);
 
             StatusSetzen("Prüfsumme stimmt. Installer wird gestartet …", "Erfolg");
             // Normal starten: Assistent sichtbar, der Nutzer klickt selbst durch (nie still installieren).
