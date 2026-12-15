@@ -30,12 +30,19 @@ public sealed record Druckerstatus(
     public static Druckerstatus Unverbunden { get; } =
         new(Verbindungszustand.NichtVerbunden, null, null, null, Papierzustand.Unbekannt, false, null);
 
-    /// <summary>Dauer des letzten erfolgreichen Verbindungsaufbaus; bleibt nach einer Trennung stehen.</summary>
+    /// <summary>Zeit vom Programmstart bis zur ersten Verbindung mit dem Drucker; bleibt danach stehen.</summary>
     public TimeSpan? Verbindungszeit { get; init; }
 
-    /// <summary>Verbindungszeit für die Anzeige, z. B. „2,4 s“; „–“, solange noch nie verbunden.</summary>
+    /// <summary>Zeit seit dem Start des Programms (Prozessstart, also einschließlich Laden).</summary>
+    public static TimeSpan SeitProgrammstart => DateTime.Now - Programmstart;
+
+    private static readonly DateTime Programmstart = System.Diagnostics.Process.GetCurrentProcess().StartTime;
+
+    /// <summary>Verbindungszeit für die Anzeige, z. B. „2,4 s“ oder „1:05 min“; „–“, solange unbekannt.</summary>
     public static string VerbindungszeitText(TimeSpan? zeit) =>
-        zeit is { } z ? string.Create(System.Globalization.CultureInfo.GetCultureInfo("de-DE"), $"{z.TotalSeconds:0.0} s") : "–";
+        zeit is not { } z ? "–"
+        : z.TotalSeconds < 59.95 ? string.Create(System.Globalization.CultureInfo.GetCultureInfo("de-DE"), $"{z.TotalSeconds:0.0} s")
+        : $"{(int)Math.Round(z.TotalSeconds) / 60}:{(int)Math.Round(z.TotalSeconds) % 60:00} min";
 
     /// <summary>Darf jetzt gedruckt werden (kein gemeldetes Papierproblem, nicht überhitzt)?</summary>
     public bool DruckErlaubt => Papier != Papierzustand.KeinPapier && !Ueberhitzt;

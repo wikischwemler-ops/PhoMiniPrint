@@ -64,6 +64,29 @@ public static class Layout
     }
 
     /// <summary>
+    /// Legt das Etikett um ein Bild: Das Bild nutzt die volle bedruckbare Bandbreite (48 mm), die Länge
+    /// ergibt sich aus dem Seitenverhältnis plus Rand links und rechts. Hochformat wird so gedreht, dass
+    /// seine Oberkante am Anfang des Etiketts liegt und zuerst aus dem Drucker kommt.
+    /// </summary>
+    /// <returns>true, wenn das Bild dafür gedreht wurde.</returns>
+    public static bool VolleBandbreite(Etikett etikett, BildElement bild)
+    {
+        ArgumentNullException.ThrowIfNull(etikett);
+        ArgumentNullException.ThrowIfNull(bild);
+        var hochformat = bild.Seitenverhaeltnis < 1;
+        bild.Drehung = hochformat ? Drehung.Grad270 : Drehung.Grad0;
+        var v = SeitenverhaeltnisGedreht(bild.Seitenverhaeltnis, bild.Drehung);
+
+        etikett.Raender = etikett.Raender with { Oben = Etikett.UnbedruckbarMm, Unten = Etikett.UnbedruckbarMm };
+        bild.Hoehe = Etikett.DruckhoeheMm;
+        bild.Breite = Math.Max(PunktMm, AufPunktRunden(bild.Hoehe * v));
+        bild.X = etikett.Raender.Links;
+        bild.Y = Etikett.UnbedruckbarMm;
+        etikett.Laenge = etikett.Raender.Links + bild.Breite + etikett.Raender.Rechts;
+        return hochformat;
+    }
+
+    /// <summary>
     /// Dreht ein Element um seinen Mittelpunkt (FR-017).
     /// Ein Bild wird auf die vorgegebene Größe skaliert: Es füllt die bisherige Fläche so weit wie möglich,
     /// ohne verzerrt zu werden. Text behält seine Schriftgröße; Breite und Höhe tauschen bei 90°/270°.

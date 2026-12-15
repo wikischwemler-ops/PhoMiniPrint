@@ -18,6 +18,9 @@ public partial class MainWindow : Window
     private readonly Etikett _etikett = new();
     private bool _aktualisierungGeplant;
     private bool _druckt;
+
+    /// <summary>Länge und Ränder hat „Volle Breite“ gesetzt: gelten nur für dieses Bild und werden nicht gespeichert.</summary>
+    private bool _massAutomatisch;
     private bool _felderSetzen;
 
     /// <summary>Zuletzt verwendete Formatierung als Vorlage für den nächsten Text.</summary>
@@ -33,9 +36,8 @@ public partial class MainWindow : Window
     /// <summary>Regler des Bildkonverters werden gerade aus dem Bild gesetzt, nicht vom Benutzer.</summary>
     private bool _wandlungAnzeigen;
 
-    /// <summary>Lässt die Verbindungszeit mitlaufen, solange verbunden wird.</summary>
+    /// <summary>Lässt die Verbindungszeit mitlaufen, bis der Drucker das erste Mal verbunden ist.</summary>
     private readonly System.Windows.Threading.DispatcherTimer _verbindungsuhr = new() { Interval = TimeSpan.FromMilliseconds(100) };
-    private long _verbindetSeit;
 
     public MainWindow()
     {
@@ -49,7 +51,8 @@ public partial class MainWindow : Window
         _drucker.Starten();
 
         InitializeComponent();
-        _verbindungsuhr.Tick += (_, _) => VerbindungszeitText.Text = Druckerstatus.VerbindungszeitText(System.Diagnostics.Stopwatch.GetElapsedTime(_verbindetSeit));
+        _verbindungsuhr.Tick += (_, _) => VerbindungszeitText.Text = Druckerstatus.VerbindungszeitText(Druckerstatus.SeitProgrammstart);
+        _verbindungsuhr.Start();
         Title = $"PhoMiniPrint {Programmversion.Von(typeof(MainWindow).Assembly)}";
 
         Ansicht.Etikett = _etikett;
@@ -107,6 +110,8 @@ public partial class MainWindow : Window
         var einstellungen = _einstellungen;
         _etikett.Laenge = einstellungen.Laenge;
         _etikett.Raender = einstellungen.Raender;
+        BilderVoll.IsChecked = einstellungen.BilderVolleBandbreite;
+        BilderEinpassen.IsChecked = !einstellungen.BilderVolleBandbreite;
         StaerkeRegler.Wert = einstellungen.StaerkeSchwarzProzent;
         DichteRegler.Wert = einstellungen.DruckdichteProzent;
     }
@@ -116,8 +121,8 @@ public partial class MainWindow : Window
     {
         _einstellungen = _einstellungen with
         {
-            Laenge = _etikett.Laenge,
-            Raender = _etikett.Raender,
+            Laenge = _massAutomatisch ? _einstellungen.Laenge : _etikett.Laenge,
+            Raender = _massAutomatisch ? _einstellungen.Raender : _etikett.Raender,
             StaerkeSchwarzProzent = StaerkeRegler.Wert,
             DruckdichteProzent = DichteRegler.Wert,
         };
@@ -180,12 +185,67 @@ public partial class MainWindow : Window
             return;
         }
 
-        _etikett.Laenge = Layout.AufPunktRunden(laenge);
-        _etikett.Raender = new Raender(Layout.AufPunktRunden(links), Layout.AufPunktRunden(rechts), Layout.AufPunktRunden(oben), Layout.AufPunktRunden(unten));
+        var neueLaenge = Layout.AufPunktRunden(laenge);
+        var neueRaender = new Raender(Layout.AufPunktRunden(links), Layout.AufPunktRunden(rechts), Layout.AufPunktRunden(oben), Layout.AufPunktRunden(unten));
+        if (Math.Abs(neueLaenge - _etikett.Laenge) > 1e-6 || neueRaender != _etikett.Raender)
+        {
+            _massAutomatisch = false; // von Hand geändert: ab jetzt wieder speichern
+        }
+
+        _etikett.Laenge = neueLaenge;
+        _etikett.Raender = neueRaender;
         EtikettFelderAnzeigen();
         Ansicht.InvalidateVisual();
         Aktualisieren();
         EinstellungenSpeichern();
+    }
+
+    private void NeueBilder_Geaendert(object sender, RoutedEventArgs e)
+    {
+        var voll = BilderVoll.IsChecked == true;
+        if (!IsInitialized || voll == _einstellungen.BilderVolleBandbreite)
+        {
+            return;
+        }
+
+        _einstellungen = _einstellungen with { BilderVolleBandbreite = voll };
+        if (_etikett.Elemente is [BildElement bild])
+        {
+            // Nur ein Bild auf dem Etikett: gleich umstellen, damit man den Unterschied sieht.
+            BildPlatzieren(bild);
+            ElementFelderAnzeigen();
+            Ansicht.InvalidateVisual();
+            Aktualisieren();
+        }
+
+        EinstellungenSpeichern();
+    }
+
+    private void Hochkant_Geaendert(object sender, RoutedEventArgs e) => Ansicht.Hochkant = HochkantFeld.IsChecked == true;
+
+    /// <summary>Setzt ein Bild auf das sonst leere Etikett: volle Bandbreite oder in die feste Länge eingepasst.</summary>
+    private void BildPlatzieren(BildElement bild)
+    {
+        if (_massAutomatisch)
+        {
+            _etikett.Laenge = _einstellungen.Laenge;
+            _etikett.Raender = _einstellungen.Raender;
+            _massAutomatisch = false;
+        }
+
+        if (_einstellungen.BilderVolleBandbreite)
+        {
+            HochkantFeld.IsChecked = Layout.VolleBandbreite(_etikett, bild);
+            _massAutomatisch = true;
+        }
+        else
+        {
+            bild.Drehung = Drehung.Grad0;
+            Layout.MaximalEinpassen(_etikett, bild);
+            HochkantFeld.IsChecked = false;
+        }
+
+        EtikettFelderAnzeigen();
     }
 
     private void ElementFelderAnzeigen()
@@ -406,7 +466,15 @@ public partial class MainWindow : Window
         try
         {
             var bild = new BildElement(Bildlader.Laden(pfad));
-            Layout.MaximalEinpassen(_etikett, bild);
+            if (_etikett.Elemente.Count == 0)
+            {
+                BildPlatzieren(bild);
+            }
+            else
+            {
+                Layout.MaximalEinpassen(_etikett, bild);
+            }
+
             _etikett.Elemente.Add(bild);
             Ansicht.Auswahl = bild;
             Ansicht.Focus();
@@ -440,7 +508,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        var text = new TextElement();
+        // Band hochkant gezeigt: neuer Text steht in der Ansicht waagerecht, wie das Bild.
+        var text = new TextElement { Drehung = Ansicht.Hochkant ? Drehung.Grad270 : Drehung.Grad0 };
         TextUebernehmen(dialog, text);
         var (x, y, b, h) = _etikett.Druckbereich;
         TextPlatzieren(text, new Point(x + (b / 2), y + (h / 2)));
@@ -575,12 +644,7 @@ public partial class MainWindow : Window
     /// <summary>Statusleiste: Verbindung, Akku % + Balken, Papier, Verbindungsqualität % + Balken (F-02).</summary>
     private void DruckerstatusAnzeigen(Druckerstatus status)
     {
-        if (status.Zustand == Verbindungszustand.Verbindet && _druckerstatus.Zustand != Verbindungszustand.Verbindet)
-        {
-            _verbindetSeit = System.Diagnostics.Stopwatch.GetTimestamp();
-            _verbindungsuhr.Start();
-        }
-        else if (status.Zustand != Verbindungszustand.Verbindet)
+        if (status.Verbindungszeit is not null)
         {
             _verbindungsuhr.Stop();
             VerbindungszeitText.Text = Druckerstatus.VerbindungszeitText(status.Verbindungszeit);

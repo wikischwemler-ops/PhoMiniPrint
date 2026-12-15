@@ -210,8 +210,7 @@ public sealed class Druckerverbindung : IDisposable
     /// </summary>
     private bool Verbinden(bool imHintergrund)
     {
-        // Spätere Versuche im Hintergrund lassen die Anzeige „nicht verbunden“ stehen (kein Flackern)
-        // und zählen für die Verbindungszeit einzeln.
+        // Spätere Versuche im Hintergrund lassen die Anzeige „nicht verbunden“ stehen (kein Flackern).
         if (!_verbindetAngezeigt)
         {
             _beginn = Stopwatch.GetTimestamp();
@@ -314,7 +313,7 @@ public sealed class Druckerverbindung : IDisposable
         _fehlversuche = 0;
         _verbindetAngezeigt = false;
         _qualitaet.Zuruecksetzen();
-        StatusAendern(s => s with { Zustand = Verbindungszustand.Bereit, Name = drucker.Name, ComPort = port, Verbindungszeit = Stopwatch.GetElapsedTime(_beginn) });
+        StatusAendern(s => s with { Zustand = Verbindungszustand.Bereit, Name = drucker.Name, ComPort = port, Verbindungszeit = s.Verbindungszeit ?? Druckerstatus.SeitProgrammstart });
         Verbunden?.Invoke(this, drucker);
         return Oeffnung.Verbunden;
     }

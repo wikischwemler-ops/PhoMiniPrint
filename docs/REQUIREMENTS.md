@@ -165,13 +165,15 @@
 - **Abhängigkeiten:** BR-001, FR-016
 
 ### FR-017 Drehen per Benutzerauswahl
-- **Beschreibung:** Der Benutzer wählt im Menü den Drehwinkel **0°, 90°, 180° oder 270°**. Das Programm dreht nie automatisch. Bei jedem Winkel wird das Bild **immer auf die vorgegebene Größe** (Länge × Höhe in mm) skaliert.
+- **Änderung (2026-12-15, Entscheidung des Benutzers):** Beim Einfügen eines Bildes in ein leeres Etikett dreht das Programm Hochformat automatisch (siehe FR-019). Danach gilt weiterhin nur die Auswahl des Benutzers.
+- **Beschreibung:** Der Benutzer wählt im Menü den Drehwinkel **0°, 90°, 180° oder 270°**. Bei jedem Winkel wird das Bild **immer auf die vorgegebene Größe** (Länge × Höhe in mm) skaliert.
 - **Herkunft:** USER (Q-A4 und Drehwinkel „alle vier“, 2026-11-15)
 - **Priorität / Status:** MUST / CONFIRMED
 - **Akzeptanzkriterien:** Alle vier Drehwinkel sind im Menü wählbar. Gedruckte Länge und Höhe entsprechen bei jedem Winkel der Vorgabe ±1 mm.
 - **Abhängigkeiten:** FR-004, FR-006, NFR-003
 
 ### FR-019 Bandansicht beim Einfügen und Anpassen durch den Benutzer
+- **Änderung (2026-12-15, Entscheidung des Benutzers):** Standard für Bilder in einem leeren Etikett ist die **volle Bandbreite** (48 mm); die Etikettlänge ergibt sich aus dem Bild. Die gespeicherte Länge bleibt erhalten. Umschaltbar auf das bisherige Einpassen in die feste Länge („In Etikett“).
 - **Beschreibung:** Beim Einfügen eines Bildes zeigt das Programm den **Rahmen des Bandes** (Bandhöhe, Länge, Ränder). Das Bild wird zunächst **automatisch so groß wie möglich** innerhalb der Ränder eingepasst, mit **beibehaltenem Seitenverhältnis**. Danach passt der Benutzer es **mit der Maus** an: an den Ecken ziehen für die Größe, in der Mitte ziehen für die Position.
 - **Herkunft:** USER (Q-A2b, Q-A2c Maus, Q-A2d automatisch maximal einpassen, alle 2026-11-15)
 - **Priorität / Status:** MUST / CONFIRMED

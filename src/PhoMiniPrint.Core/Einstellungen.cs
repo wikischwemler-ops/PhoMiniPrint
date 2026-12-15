@@ -12,6 +12,9 @@ public sealed record Einstellungen
     public int DruckdichteProzent { get; init; } = 50;
     public Kalibrierung Kalibrierung { get; init; } = Kalibrierung.Keine;
 
+    /// <summary>Neue Bilder nutzen die volle Bandbreite (Länge passt sich an) statt sich in das Etikett einzupassen.</summary>
+    public bool BilderVolleBandbreite { get; init; } = true;
+
     /// <summary>Bluetooth-Adresse des zuletzt verwendeten Druckers.</summary>
     public string? LetzterDrucker { get; init; }
 
