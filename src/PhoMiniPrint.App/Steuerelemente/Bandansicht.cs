@@ -30,6 +30,7 @@ public sealed class Bandansicht : FrameworkElement
 
     private Etikett? _etikett;
     private BitmapSource? _vorschau;
+    private bool _hochkant;
     private Element? _auswahl;
 
     private Ziehen _ziehen = Ziehen.Nichts;
@@ -95,6 +96,20 @@ public sealed class Bandansicht : FrameworkElement
         }
     }
 
+    /// <summary>
+    /// Zeigt das Band senkrecht (Anfang oben), damit hochkant gedruckte Bilder aufrecht stehen.
+    /// Nur die Ansicht: Etikett, Maße und Druck bleiben gleich.
+    /// </summary>
+    public bool Hochkant
+    {
+        get => _hochkant;
+        set
+        {
+            _hochkant = value;
+            InvalidateVisual();
+        }
+    }
+
     /// <summary>Schwarz-Weiß-Vorschau des bedruckbaren Bereichs (1 Bildpunkt = 1 Druckerpunkt).</summary>
     public void VorschauSetzen(BitmapSource? vorschau)
     {
@@ -103,6 +118,17 @@ public sealed class Bandansicht : FrameworkElement
     }
 
     // ---------- Maßstab ----------
+
+    // Gerechnet wird immer mit liegendem Band; hochkant wird die fertige Zeichnung um 90° gedreht.
+    private double Feldbreite => _hochkant ? ActualHeight : ActualWidth;
+
+    private double Feldhoehe => _hochkant ? ActualWidth : ActualHeight;
+
+    /// <summary>Mausposition → Position bei liegendem Band.</summary>
+    private Point Liegend(Point p) => _hochkant ? new Point(p.Y, ActualWidth - p.X) : p;
+
+    /// <summary>Rechteck bei liegendem Band → Rechteck auf dem Bildschirm.</summary>
+    private Rect AlsGezeigt(Rect r) => _hochkant ? new Rect(ActualWidth - r.Bottom, r.Left, r.Height, r.Width) : r;
 
     private double Massstab
     {
@@ -113,7 +139,7 @@ public sealed class Bandansicht : FrameworkElement
                 return 1;
             }
 
-            var s = Math.Min((ActualWidth - (2 * Abstand)) / _etikett.Laenge, (ActualHeight - (2 * Abstand)) / Etikett.BandhoeheMm);
+            var s = Math.Min((Feldbreite - (2 * Abstand)) / _etikett.Laenge, (Feldhoehe - (2 * Abstand)) / Etikett.BandhoeheMm);
             return Math.Clamp(s, 0.5, MaxMassstab);
         }
     }
@@ -125,8 +151,8 @@ public sealed class Bandansicht : FrameworkElement
             var s = Massstab;
             var laenge = _etikett?.Laenge ?? 0;
             return new Point(
-                Math.Round((ActualWidth - (laenge * s)) / 2) + 6,
-                Math.Round((ActualHeight - (Etikett.BandhoeheMm * s)) / 2) + 6);
+                Math.Round((Feldbreite - (laenge * s)) / 2) + 6,
+                Math.Round((Feldhoehe - (Etikett.BandhoeheMm * s)) / 2) + 6);
         }
     }
 
@@ -154,6 +180,12 @@ public sealed class Bandansicht : FrameworkElement
         if (_etikett is not { Laenge: > 0 } etikett)
         {
             return;
+        }
+
+        if (_hochkant)
+        {
+            // (x, y) → (Breite − y, x)
+            dc.PushTransform(new MatrixTransform(0, 1, -1, 0, ActualWidth, 0));
         }
 
         var band = AufBildschirm(0, 0, etikett.Laenge, Etikett.BandhoeheMm);
@@ -193,6 +225,16 @@ public sealed class Bandansicht : FrameworkElement
         {
             AuswahlZeichnen(dc, _auswahl);
         }
+
+        if (_hochkant)
+        {
+            dc.Pop();
+        }
+
+        if (_auswahl is not null && etikett.Elemente.Contains(_auswahl))
+        {
+            GroesseBeschriften(dc, _auswahl);
+        }
     }
 
     private void AuswahlZeichnen(DrawingContext dc, Element e)
@@ -203,8 +245,14 @@ public sealed class Bandansicht : FrameworkElement
         {
             dc.DrawEllipse(Brushes.White, AuswahlStift, punkt, AnfasserRadius, AnfasserRadius);
         }
+    }
 
-        var text = Text($"{e.Breite:0.0} × {e.Hoehe:0.0} mm", 11, Brushes.White);
+    /// <summary>Größenschild; hochkant in der gezeigten Reihenfolge (waagerecht × senkrecht).</summary>
+    private void GroesseBeschriften(DrawingContext dc, Element e)
+    {
+        var r = AlsGezeigt(Ausrichten(AufBildschirm(e.X, e.Y, e.Breite, e.Hoehe)));
+        var (waagerecht, senkrecht) = _hochkant ? (e.Hoehe, e.Breite) : (e.Breite, e.Hoehe);
+        var text = Text($"{waagerecht:0.0} × {senkrecht:0.0} mm", 11, Brushes.White);
         var hinter = new Rect(r.Left, r.Top - text.Height - 8, text.Width + 10, text.Height + 4);
         if (hinter.Top < 0)
         {
@@ -224,11 +272,14 @@ public sealed class Bandansicht : FrameworkElement
         {
             var x = Math.Round(band.Left + (mm * s)) + 0.5;
             var lang = mm % beschriftung == 0 ? 8 : mm % 5 == 0 ? 5 : 3;
-            dc.DrawLine(LinealStift, new Point(x, band.Top - 3 - lang), new Point(x, band.Top - 3));
+            // Hochkant steht das Längenlineal links: das ist bei liegendem Band die Unterkante.
+            var (y0, richtung) = _hochkant ? (band.Bottom + 3, 1) : (band.Top - 3, -1);
+            dc.DrawLine(LinealStift, new Point(x, y0 + (richtung * lang)), new Point(x, y0));
             if (mm % beschriftung == 0)
             {
                 var t = Text(mm.ToString(CultureInfo.CurrentCulture), 10, LinealPinsel);
-                dc.DrawText(t, new Point(x - (t.Width / 2), band.Top - 14 - t.Height));
+                var abstand = 11 + ((_hochkant ? t.Width : t.Height) / 2);
+                TextMittig(dc, t, new Point(x, y0 + (richtung * abstand)));
             }
         }
 
@@ -239,13 +290,29 @@ public sealed class Bandansicht : FrameworkElement
             dc.DrawLine(LinealStift, new Point(band.Left - 3 - lang, y), new Point(band.Left - 3, y));
             if (mm % beschriftung == 0)
             {
-                var t = Text(mm.ToString(CultureInfo.CurrentCulture), 10, LinealPinsel);
-                dc.DrawText(t, new Point(band.Left - 14 - t.Width, y - (t.Height / 2)));
+                // Hochkant von links nach rechts zählen.
+                var t = Text((_hochkant ? Etikett.BandhoeheMm - mm : mm).ToString(CultureInfo.CurrentCulture), 10, LinealPinsel);
+                TextMittig(dc, t, new Point(band.Left - 14 - ((_hochkant ? t.Height : t.Width) / 2), y));
             }
         }
 
         var einheit = Text("mm", 10, LinealPinsel);
-        dc.DrawText(einheit, new Point(band.Left - 14 - einheit.Width, band.Top - 14 - einheit.Height));
+        TextMittig(dc, einheit, new Point(band.Left - 14 - (einheit.Width / 2), _hochkant ? band.Bottom + 14 + (einheit.Width / 2) : band.Top - 14 - (einheit.Height / 2)));
+    }
+
+    /// <summary>Text um einen Punkt zentriert, auch bei senkrechtem Band waagerecht lesbar.</summary>
+    private void TextMittig(DrawingContext dc, FormattedText text, Point mitte)
+    {
+        if (_hochkant)
+        {
+            dc.PushTransform(new RotateTransform(-90, mitte.X, mitte.Y));
+        }
+
+        dc.DrawText(text, new Point(mitte.X - (text.Width / 2), mitte.Y - (text.Height / 2)));
+        if (_hochkant)
+        {
+            dc.Pop();
+        }
     }
 
     private FormattedText Text(string text, double groesse, Brush pinsel) =>
@@ -267,7 +334,7 @@ public sealed class Bandansicht : FrameworkElement
             return;
         }
 
-        var punkt = e.GetPosition(this);
+        var punkt = Liegend(e.GetPosition(this));
         if (_auswahl is not null && EckeTreffen(_auswahl, punkt) is { } ecke)
         {
             ZiehenBeginnen(Ziehen.Skalieren, _auswahl, punkt);
@@ -306,7 +373,7 @@ public sealed class Bandansicht : FrameworkElement
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseMove(e);
-        var punkt = e.GetPosition(this);
+        var punkt = Liegend(e.GetPosition(this));
         if (_etikett is null || _auswahl is null || _ziehen == Ziehen.Nichts || e.LeftButton != MouseButtonState.Pressed)
         {
             Cursor = CursorFuer(punkt);
@@ -350,7 +417,15 @@ public sealed class Bandansicht : FrameworkElement
 
         // Pfeiltasten: 1 mm, mit Umschalt ein Druckerpunkt (1/8 mm).
         var schritt = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? Layout.PunktMm : 1.0;
-        (double dx, double dy) = e.Key switch
+        var taste = !_hochkant ? e.Key : e.Key switch
+        {
+            Key.Up => Key.Left,
+            Key.Down => Key.Right,
+            Key.Left => Key.Down,
+            Key.Right => Key.Up,
+            _ => e.Key,
+        };
+        (double dx, double dy) = taste switch
         {
             Key.Left => (-schritt, 0.0),
             Key.Right => (schritt, 0.0),
@@ -419,7 +494,7 @@ public sealed class Bandansicht : FrameworkElement
     {
         if (_auswahl is not null && EckeTreffen(_auswahl, punkt) is { } ecke)
         {
-            return ecke is Ecke.ObenLinks or Ecke.UntenRechts ? Cursors.SizeNWSE : Cursors.SizeNESW;
+            return (ecke is Ecke.ObenLinks or Ecke.UntenRechts) != _hochkant ? Cursors.SizeNWSE : Cursors.SizeNESW;
         }
 
         return ElementTreffen(punkt) is not null ? Cursors.SizeAll : Cursors.Arrow;

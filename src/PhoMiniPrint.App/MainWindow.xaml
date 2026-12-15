@@ -76,7 +76,7 @@
                     </StackPanel>
 
                     <Rectangle Width="1" Height="14" Fill="{StaticResource Linie}" Margin="14,0" />
-                    <StackPanel Orientation="Horizontal" ToolTip="Verbindungszeit: so lange dauerte der letzte erfolgreiche Verbindungsaufbau zum Drucker. Beim Verbinden läuft die Zeit mit.">
+                    <StackPanel Orientation="Horizontal" ToolTip="Verbindungszeit: vom Start des Programms, bis der Drucker verbunden war. Läuft mit, solange noch keine Verbindung besteht.">
                         <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE916;" VerticalAlignment="Center" Margin="0,0,6,0" />
                         <TextBlock VerticalAlignment="Center" Text="Verbindungszeit" Foreground="{StaticResource TextGedimmt}" Margin="0,0,6,0" />
                         <TextBlock x:Name="VerbindungszeitText" VerticalAlignment="Center" MinWidth="32" Text="–" />
@@ -105,6 +105,17 @@
                         </Grid>
                         <TextBlock Margin="0,6,0,10" FontSize="11" Foreground="{StaticResource TextGedimmt}" TextWrapping="Wrap"
                                    Text="Höhe: Band 50 mm, davon 48 mm bedruckbar" />
+
+                        <TextBlock Margin="0,0,0,6" Text="Neue Bilder" />
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <RadioButton x:Name="BilderVoll" GroupName="NeueBilder" Margin="0,0,3,0" Content="Volle Breite" Checked="NeueBilder_Geaendert"
+                                         ToolTip="Bild so groß wie möglich: volle Bandbreite, die Länge passt sich an, Hochformat wird gedreht" />
+                            <RadioButton x:Name="BilderEinpassen" GroupName="NeueBilder" Margin="3,0,0,0" Content="In Etikett" Checked="NeueBilder_Geaendert"
+                                         ToolTip="Feste Etikettlänge: Das Bild wird in das eingestellte Etikett eingepasst" />
+                        </UniformGrid>
+                        <CheckBox x:Name="HochkantFeld" Margin="0,0,0,10" Foreground="{StaticResource Text}" Content="Band hochkant anzeigen"
+                                  Checked="Hochkant_Geaendert" Unchecked="Hochkant_Geaendert"
+                                  ToolTip="Dreht nur die Ansicht, der Ausdruck bleibt gleich" />
 
                         <TextBlock Margin="0,0,0,6" Text="Ränder in mm" />
                         <Grid>

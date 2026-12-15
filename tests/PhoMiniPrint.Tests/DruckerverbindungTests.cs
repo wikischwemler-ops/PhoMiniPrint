@@ -17,6 +17,8 @@ public class DruckerverbindungTests
     public void Verbindungszeit_wird_in_Sekunden_mit_Komma_angezeigt()
     {
         Assert.Equal("2,4 s", Druckerstatus.VerbindungszeitText(TimeSpan.FromMilliseconds(2430)));
+        Assert.Equal("1:00 min", Druckerstatus.VerbindungszeitText(TimeSpan.FromSeconds(59.97) + TimeSpan.FromMilliseconds(30)));
+        Assert.Equal("1:05 min", Druckerstatus.VerbindungszeitText(TimeSpan.FromSeconds(65.4)));
         Assert.Equal("–", Druckerstatus.VerbindungszeitText(null));
     }
 }

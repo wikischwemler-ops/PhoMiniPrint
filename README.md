@@ -21,7 +21,7 @@
 - **Kalibrierung** mit Testseite, Werte werden gespeichert
 - **Text mit Symbolen** drucken
 - **Bildkonverter**: druckt Fotos und Screenshots vollständig gerastert, auf Wunsch freigestellt ohne Hintergrund
-- **Verbindet sich von selbst** beim Start und sobald der Drucker eingeschaltet wird; die **Verbindungszeit** steht immer in der Statusleiste
+- **Verbindet sich von selbst** beim Start und sobald der Drucker eingeschaltet wird; die **Verbindungszeit** ab Programmstart steht immer in der Statusleiste
 - Verbindung über **Bluetooth**, Oberfläche komplett auf **Deutsch**
 - Windows 11, Auslieferung als **Installer**, C# mit .NET (WPF)
 
@@ -45,7 +45,9 @@ dotnet test PhoMiniPrint.slnx
 
 ## Bildkonverter
 
-Ein Thermodrucker kennt nur Schwarz und Weiß. PhoMiniPrint wandelt jedes Bild deshalb in Druckauflösung (8 Punkte/mm) um. Drei Vorlagen stehen zur Wahl:
+Ein Thermodrucker kennt nur Schwarz und Weiß. PhoMiniPrint wandelt jedes Bild deshalb in Druckauflösung (8 Punkte/mm) um. Neue Bilder nutzen die **volle Bandbreite** (48 mm): Die Länge passt sich an, Hochformat wird gedreht und in der Ansicht aufrecht gezeigt. Für Etiketten mit fester Länge unter **Neue Bilder** auf **In Etikett** umschalten.
+
+Drei Vorlagen stehen zur Wahl:
 
 - **Original** (Standard) – das ganze Bild wird gleichmäßig gerastert, nichts wird weggeschnitten; Weiß bleibt Papierweiß, kleine Schrift bleibt scharf. Für Fotos, Screenshots und Bilder mit Text.
 - **Freigestellt** – vom Bildrand aus wird der Hintergrund gesucht und weggelassen (wahlweise als ruhige **Fläche** oder abgeschwächtes **Bild** gedruckt); die Tonwerte werden nur über das Objekt verteilt, auf Wunsch mit Umrisslinie. Für Porträts und einzelne Gegenstände.
@@ -55,7 +57,7 @@ Jede Vorlage lässt sich mit den Reglern weiter anpassen (Intensität, Kontrast,
 
 Die Regler stehen unter **BILDKONVERTER**, sobald ein Bild ausgewählt ist, und gelten je Bild. Die Bandansicht zeigt sofort das Druckergebnis. Text wird weiterhin scharf über **Stärke für Schwarz** gedruckt.
 
-<img src="docs/bilder/bildkonverter.png" alt="Bandansicht mit gerastertem Demo-Porträt samt Himmel und Karte Bildkonverter mit den Vorlagen Original, Freigestellt und Logo" width="720">
+<img src="docs/bilder/bildkonverter.png" alt="Senkrechte Bandansicht mit gerastertem Demo-Porträt in voller Bandbreite und Karte Bildkonverter mit den Vorlagen Original, Freigestellt und Logo" width="720">
 
 ## Installer bauen
 
