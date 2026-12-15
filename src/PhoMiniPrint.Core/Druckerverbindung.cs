@@ -5,15 +5,23 @@ using PhoMiniPrint.Printer;
 namespace PhoMiniPrint.Core;
 
 /// <summary>
-/// Hält die Verbindung zum T02 offen, fragt alle 10 s Akku und Papier ab (F-01, F-02) und druckt
+/// Hält die Verbindung zum T02 offen, fragt alle 5 s Akku und Papier ab (F-01, F-02) und druckt
 /// über dieselbe Verbindung. Während eines Drucks ruhen die Abfragen; Meldungen des Druckers
-/// werden aber immer ausgewertet. Nach drei Ausfällen in Folge wird getrennt und neu verbunden.
+/// werden aber immer ausgewertet. Bleibt eine Antwort aus, wird nach 1 s nachgefragt;
+/// nach drei Ausfällen in Folge wird getrennt und neu verbunden. Vor jedem Druck wird die Verbindung geprüft
+/// und, falls sie tot ist, erst erneuert.
 /// Ohne Verbindung wird in kurzen Abständen weiterprobiert, damit ein eingeschalteter Drucker
 /// ohne Zutun gleich bereit ist.
 /// </summary>
 public sealed class Druckerverbindung : IDisposable
 {
-    public static readonly TimeSpan Abfrageabstand = TimeSpan.FromSeconds(10);
+    public static readonly TimeSpan Abfrageabstand = TimeSpan.FromSeconds(5);
+
+    /// <summary>Pause bis zur Nachfrage, wenn der Drucker eine Abfrage nicht beantwortet hat.</summary>
+    public static readonly TimeSpan Nachfrageabstand = TimeSpan.FromSeconds(1);
+
+    /// <summary>So lange nach einem Druck zählen fehlende Antworten nicht (der T02 überhört dann Abfragen).</summary>
+    private static readonly TimeSpan SchonzeitNachDruck = TimeSpan.FromSeconds(10);
 
     /// <summary>Pause zwischen Verbindungsversuchen kurz nach Start oder Abbruch.</summary>
     public static readonly TimeSpan KurzePause = TimeSpan.FromMilliseconds(250);
@@ -46,6 +54,7 @@ public sealed class Druckerverbindung : IDisposable
     private bool _sucheErzwingen;
     private bool _verbindetAngezeigt;
     private long _beginn;
+    private DateTime _druckende = DateTime.MinValue;
     private DateTime _getrenntSeit = DateTime.UtcNow;
     private Task? _schleife;
 
@@ -76,8 +85,8 @@ public sealed class Druckerverbindung : IDisposable
     public void Starten() => _schleife ??= Task.Run(() => SchleifeAsync(_ende.Token));
 
     /// <summary>Pause bis zur nächsten Runde: verbunden = Statusabfrage, sonst nächster Verbindungsversuch.</summary>
-    public static TimeSpan Wartezeit(bool verbunden, TimeSpan getrenntSeit) =>
-        verbunden ? Abfrageabstand : getrenntSeit < EiligeZeit ? KurzePause : LangePause;
+    public static TimeSpan Wartezeit(bool verbunden, TimeSpan getrenntSeit, int ausfaelle = 0) =>
+        verbunden ? (ausfaelle > 0 ? Nachfrageabstand : Abfrageabstand) : getrenntSeit < EiligeZeit ? KurzePause : LangePause;
 
     /// <summary>
     /// Sofort neu suchen und verbinden (Menü „Drucker suchen“). Läuft im Hintergrund: Windows blockiert
@@ -111,24 +120,11 @@ public sealed class Druckerverbindung : IDisposable
         {
             return await Task.Run(() =>
             {
-                fortschritt?.Report(new Druckfortschritt(Druckphase.Verbinden, 0));
-                if (_verbindung is null && !Verbinden(imHintergrund: false))
+                var ergebnis = EinmalDrucken(daten, fortschritt);
+                if (ergebnis.Verlust == Verbindungsverlust.VorDemSenden)
                 {
-                    return new Druckergebnis(false, _drucker is null
-                        ? "Kein gekoppelter T02 gefunden. Bitte den Drucker einschalten und in Windows koppeln."
-                        : $"Keine Verbindung zum {_drucker.Name} ({_drucker.ComPort}). Ist der Drucker eingeschaltet?");
-                }
-
-                StatusAendern(s => s with { Zustand = Verbindungszustand.Druckt });
-                var ergebnis = Druckdienst.AufVerbindungDrucken(_verbindung!, daten, fortschritt);
-                _akku.DruckBeendet(DateTime.UtcNow);
-                if (!_verbindung!.IstOffen)
-                {
-                    Trennen();
-                }
-                else
-                {
-                    StatusAendern(s => s with { Zustand = Verbindungszustand.Bereit });
+                    // Noch nichts gedruckt: Verbindung ist erneuert, der zweite Versuch ist gefahrlos.
+                    ergebnis = EinmalDrucken(daten, fortschritt);
                 }
 
                 return ergebnis;
@@ -138,6 +134,34 @@ public sealed class Druckerverbindung : IDisposable
         {
             _zugriff.Release();
         }
+    }
+
+    private Druckergebnis EinmalDrucken(Druckdaten daten, IProgress<Druckfortschritt>? fortschritt)
+    {
+        fortschritt?.Report(new Druckfortschritt(Druckphase.Verbinden, 0));
+        if (_verbindung is null && !Verbinden(imHintergrund: false))
+        {
+            return new Druckergebnis(false, _drucker is null
+                ? "Kein gekoppelter T02 gefunden. Bitte den Drucker einschalten und in Windows koppeln."
+                : $"Keine Verbindung zum {_drucker.Name} ({_drucker.ComPort}). Ist der Drucker eingeschaltet?");
+        }
+
+        StatusAendern(s => s with { Zustand = Verbindungszustand.Druckt });
+        var uhr = Stopwatch.StartNew();
+        var ergebnis = Druckdienst.AufVerbindungDrucken(_verbindung!, daten, fortschritt);
+        if (ergebnis.Verlust == Verbindungsverlust.Keiner)
+        {
+            _druckende = DateTime.UtcNow;
+            _akku.DruckBeendet(_druckende);
+            StatusAendern(s => s with { Zustand = Verbindungszustand.Bereit });
+            return ergebnis;
+        }
+
+        // Nicht auf IstOffen verlassen: Windows meldet den Port auch nach einem Bluetooth-Abbruch als offen.
+        Verbindungsprotokoll.Schreiben(
+            $"Druck {ergebnis.Verlust} nach {uhr.Elapsed.TotalSeconds:0.0} s, {daten.Auftrag.Length} Byte, {daten.Zeilen} Zeilen – {ergebnis.Meldung} – {ergebnis.Ursache}");
+        Trennen();
+        return ergebnis;
     }
 
     private async Task SchleifeAsync(CancellationToken abbruch)
@@ -156,7 +180,7 @@ public sealed class Druckerverbindung : IDisposable
                 }
             }
 
-            await Task.Delay(Wartezeit(_verbindung is not null, DateTime.UtcNow - _getrenntSeit), abbruch).ConfigureAwait(false);
+            await Task.Delay(Wartezeit(_verbindung is not null, DateTime.UtcNow - _getrenntSeit, _ausfaelle), abbruch).ConfigureAwait(false);
         }
     }
 
@@ -169,9 +193,11 @@ public sealed class Druckerverbindung : IDisposable
         }
 
         var akku = Abfrage(T02Befehle.AbfrageAkku(), KennungAkku);
-        var papier = Abfrage(T02Befehle.AbfragePapier(), KennungPapier);
+        // Ist die Verbindung schon beim Schreiben gescheitert, nicht noch einmal auf die Frist warten.
+        var papier = _ausfaelle >= MaxAusfaelle ? null : Abfrage(T02Befehle.AbfragePapier(), KennungPapier);
         if (akku is null && papier is null && _ausfaelle >= MaxAusfaelle)
         {
+            Verbindungsprotokoll.Schreiben("Drucker antwortet nicht mehr, verbinde neu.");
             Trennen();
             return;
         }
@@ -187,7 +213,11 @@ public sealed class Druckerverbindung : IDisposable
             if (antwort is null)
             {
                 _qualitaet.Ausfall();
-                _ausfaelle++;
+                if (DateTime.UtcNow - _druckende > SchonzeitNachDruck)
+                {
+                    _ausfaelle++;
+                }
+
                 return null;
             }
 
@@ -197,6 +227,7 @@ public sealed class Druckerverbindung : IDisposable
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or TimeoutException or UnauthorizedAccessException)
         {
+            Verbindungsprotokoll.Schreiben($"Abfrage gescheitert – {Verbindungsprotokoll.Beschreiben(ex)}");
             _qualitaet.Ausfall();
             _ausfaelle = MaxAusfaelle;
             return null;

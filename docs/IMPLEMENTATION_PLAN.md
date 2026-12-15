@@ -23,7 +23,7 @@ Diese Werte füllen Lücken, die in den Anforderungen bewusst offen geblieben si
 | Startwert Länge | 40 mm |
 | Startwerte Regler | Stärke für Schwarz 50 %, Druckdichte 50 % (Stufe 3) |
 | Abbildung Druckdichte | 0–24 % → 1, 25–49 % → 2, 50–74 % → 3, 75–100 % → 4 |
-| Statusabfrage | alle 10 s, nicht während des Drucks |
+| Statusabfrage | alle 5 s, nicht während des Drucks |
 | Kalibrier-Testseite | Rahmen 80 × 40 mm, Plausibilität ±10 % |
 | Text in exakter Größe (Q-C4) | Schriftgröße in pt, Zeichenhöhe in mm wird angezeigt |
 | Versionsinfo (Q-D5 a–c) | „Hilfe → Über PhoMiniPrint“, Version in Titelleiste, Build-Datum, Lizenzhinweise |
