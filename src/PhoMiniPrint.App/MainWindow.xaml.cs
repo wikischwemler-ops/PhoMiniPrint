@@ -25,7 +25,7 @@ public partial class MainWindow : Window
 
     private readonly Einstellungsspeicher _speicher = new(Einstellungsspeicher.StandardPfad);
     private Einstellungen _einstellungen = Einstellungen.Standard;
-    private bool _einstellungenZurueckgesetzt;
+    private readonly bool _einstellungenZurueckgesetzt;
 
     private readonly Druckerverbindung _drucker;
     private Druckerstatus _druckerstatus = Druckerstatus.Unverbunden;
@@ -33,9 +33,23 @@ public partial class MainWindow : Window
     /// <summary>Regler des Bildkonverters werden gerade aus dem Bild gesetzt, nicht vom Benutzer.</summary>
     private bool _wandlungAnzeigen;
 
+    /// <summary>Lässt die Verbindungszeit mitlaufen, solange verbunden wird.</summary>
+    private readonly System.Windows.Threading.DispatcherTimer _verbindungsuhr = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    private long _verbindetSeit;
+
     public MainWindow()
     {
+        // Als Erstes verbinden: Der Bluetooth-Aufbau dauert 2–4 s und läuft parallel zum Aufbau des Fensters.
+        // Meldungen kommen über den Dispatcher, also erst nach dem Konstruktor an.
+        (_einstellungen, _einstellungenZurueckgesetzt) = _speicher.Laden();
+        _drucker = new Druckerverbindung(() => (_einstellungen.LetzterDrucker, _einstellungen.LetzterPort));
+        _drucker.StatusGeaendert += (_, status) => Dispatcher.BeginInvoke(() => DruckerstatusAnzeigen(status));
+        _drucker.Verbunden += (_, fund) => Dispatcher.BeginInvoke(() => LetztenDruckerMerken(fund));
+        Closed += (_, _) => _drucker.Dispose();
+        _drucker.Starten();
+
         InitializeComponent();
+        _verbindungsuhr.Tick += (_, _) => VerbindungszeitText.Text = Druckerstatus.VerbindungszeitText(System.Diagnostics.Stopwatch.GetElapsedTime(_verbindetSeit));
         Title = $"PhoMiniPrint {Programmversion.Von(typeof(MainWindow).Assembly)}";
 
         Ansicht.Etikett = _etikett;
@@ -55,12 +69,7 @@ public partial class MainWindow : Window
             regler.WertGeaendert += (_, _) => BildWandlung_Geaendert(regler, new RoutedEventArgs());
         }
 
-        EinstellungenLaden();
-
-        _drucker = new Druckerverbindung(() => _einstellungen.LetzterDrucker);
-        _drucker.StatusGeaendert += (_, status) => Dispatcher.BeginInvoke(() => DruckerstatusAnzeigen(status));
-        _drucker.Verbunden += (_, fund) => Dispatcher.BeginInvoke(() => LetztenDruckerMerken(fund));
-        Closed += (_, _) => _drucker.Dispose();
+        EinstellungenAnzeigen();
 
         foreach (var feld in new[] { LaengeFeld, RandLinksFeld, RandRechtsFeld, RandObenFeld, RandUntenFeld })
         {
@@ -88,18 +97,14 @@ public partial class MainWindow : Window
                 MessageBox.Show(this, "Die gespeicherten Einstellungen waren nicht lesbar. Einstellungen wurden zurückgesetzt.",
                     "Einstellungen", MessageBoxButton.OK, MessageBoxImage.Information);
             }
-
-            _drucker.Starten();
         };
     }
 
     // ---------- Einstellungen (F-10) ----------
 
-    private void EinstellungenLaden()
+    private void EinstellungenAnzeigen()
     {
-        var (einstellungen, zurueckgesetzt) = _speicher.Laden();
-        _einstellungen = einstellungen;
-        _einstellungenZurueckgesetzt = zurueckgesetzt;
+        var einstellungen = _einstellungen;
         _etikett.Laenge = einstellungen.Laenge;
         _etikett.Raender = einstellungen.Raender;
         StaerkeRegler.Wert = einstellungen.StaerkeSchwarzProzent;
@@ -217,6 +222,11 @@ public partial class MainWindow : Window
     private void BildWandlungAnzeigen(Bildeinstellungen w)
     {
         _wandlungAnzeigen = true;
+        VorlageOriginal.IsChecked = w == Bildeinstellungen.Original;
+        VorlageFreigestellt.IsChecked = w == Bildeinstellungen.Freigestellt;
+        VorlageGrafik.IsChecked = w == Bildeinstellungen.Grafik;
+        // Ohne Trennung gibt es weder Umriss noch Hintergrund einzustellen.
+        UmrissFeld.Visibility = HintergrundBereich.Visibility = w.Erkennung > 0 ? Visibility.Visible : Visibility.Collapsed;
         ErkennungRegler.Wert = w.Erkennung;
         UmrissFeld.IsChecked = w.Umriss;
         IntensitaetRegler.Wert = w.Intensitaet;
@@ -256,6 +266,19 @@ public partial class MainWindow : Window
                 : HintergrundBild.IsChecked == true ? Hintergrundart.Bild : Hintergrundart.Weiss,
             HintergrundWert = HintergrundRegler.Wert,
         };
+        BildWandlungAnzeigen(bild.Wandlung);
+        AktualisierenPlanen();
+    }
+
+    private void Vorlage_Geaendert(object sender, RoutedEventArgs e)
+    {
+        if (_wandlungAnzeigen || !IsInitialized || Ansicht?.Auswahl is not BildElement bild)
+        {
+            return;
+        }
+
+        bild.Wandlung = VorlageFreigestellt.IsChecked == true ? Bildeinstellungen.Freigestellt
+            : VorlageGrafik.IsChecked == true ? Bildeinstellungen.Grafik : Bildeinstellungen.Original;
         BildWandlungAnzeigen(bild.Wandlung);
         AktualisierenPlanen();
     }
@@ -541,9 +564,10 @@ public partial class MainWindow : Window
 
     private void LetztenDruckerMerken(Printer.T02Fundstelle fund)
     {
-        if (!string.Equals(fund.Adresse, _einstellungen.LetzterDrucker, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(fund.Adresse, _einstellungen.LetzterDrucker, StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(fund.ComPort, _einstellungen.LetzterPort, StringComparison.OrdinalIgnoreCase))
         {
-            _einstellungen = _einstellungen with { LetzterDrucker = fund.Adresse };
+            _einstellungen = _einstellungen with { LetzterDrucker = fund.Adresse, LetzterPort = fund.ComPort };
             EinstellungenSpeichern();
         }
     }
@@ -551,6 +575,17 @@ public partial class MainWindow : Window
     /// <summary>Statusleiste: Verbindung, Akku % + Balken, Papier, Verbindungsqualität % + Balken (F-02).</summary>
     private void DruckerstatusAnzeigen(Druckerstatus status)
     {
+        if (status.Zustand == Verbindungszustand.Verbindet && _druckerstatus.Zustand != Verbindungszustand.Verbindet)
+        {
+            _verbindetSeit = System.Diagnostics.Stopwatch.GetTimestamp();
+            _verbindungsuhr.Start();
+        }
+        else if (status.Zustand != Verbindungszustand.Verbindet)
+        {
+            _verbindungsuhr.Stop();
+            VerbindungszeitText.Text = Druckerstatus.VerbindungszeitText(status.Verbindungszeit);
+        }
+
         _druckerstatus = status;
         var name = status.Name ?? "T02";
         var port = status.ComPort is null ? string.Empty : $" ({status.ComPort})";
@@ -559,7 +594,7 @@ public partial class MainWindow : Window
             Verbindungszustand.Bereit => ($"{name} bereit{port}", "Erfolg"),
             Verbindungszustand.Druckt => ($"{name} druckt{port}", "Akzent"),
             Verbindungszustand.Verbindet => ("Verbinde mit dem Drucker …", "TextGedimmt"),
-            _ => (status.Name is null ? "Kein gekoppelter T02 gefunden" : $"{name} nicht verbunden – eingeschaltet?", "Fehler"),
+            _ => (status.Name is null ? "Kein gekoppelter T02 gefunden" : $"{name} nicht verbunden – bitte einschalten", "Fehler"),
         };
         DruckerPunkt.Fill = (Brush)FindResource(farbe);
 

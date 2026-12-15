@@ -15,6 +15,9 @@ public sealed record Einstellungen
     /// <summary>Bluetooth-Adresse des zuletzt verwendeten Druckers.</summary>
     public string? LetzterDrucker { get; init; }
 
+    /// <summary>COM-Port des zuletzt verwendeten Druckers: wird beim Start ohne Gerätesuche sofort probiert.</summary>
+    public string? LetzterPort { get; init; }
+
     public static Einstellungen Standard { get; } = new();
 
     /// <summary>True, wenn alle Werte in gültigen Grenzen liegen.</summary>

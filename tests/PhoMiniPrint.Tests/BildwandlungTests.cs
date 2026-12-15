@@ -68,7 +68,7 @@ public class BildwandlungTests
     {
         var p = Bild((x, y) => InScheibe(x, y) ? (byte)110 : (byte)235);
 
-        var s = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Standard);
+        var s = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Freigestellt);
 
         Assert.Equal(0, Zaehlen(s, (x, y) => !InScheibe(x, y) && !InScheibe(x - 2, y) && !InScheibe(x + 2, y) && !InScheibe(x, y - 2) && !InScheibe(x, y + 2)));
         Assert.True(Zaehlen(s, InScheibe) > 200);
@@ -78,7 +78,7 @@ public class BildwandlungTests
     public void Flaechiger_Hintergrund_hat_den_eingestellten_Ton()
     {
         var p = Bild((x, y) => InScheibe(x, y) ? (byte)60 : (byte)240);
-        var e = Bildeinstellungen.Standard with { Hintergrund = Hintergrundart.Flaeche, HintergrundWert = 25, Umriss = false };
+        var e = Bildeinstellungen.Freigestellt with { Hintergrund = Hintergrundart.Flaeche, HintergrundWert = 25, Umriss = false };
 
         var s = Bildwandlung.Wandeln(p, B, H, e);
 
@@ -91,8 +91,8 @@ public class BildwandlungTests
     {
         // Sehr helles Objekt: ohne Umriss kaum Punkte, mit Umriss ein geschlossener Ring.
         var p = Bild((x, y) => InScheibe(x, y) ? (byte)200 : (byte)250);
-        var ohne = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Standard with { Umriss = false, Intensitaet = 0 });
-        var mit = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Standard with { Intensitaet = 0 });
+        var ohne = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Freigestellt with { Umriss = false, Intensitaet = 0 });
+        var mit = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Freigestellt with { Intensitaet = 0 });
 
         Assert.True(mit.Count(v => v) > ohne.Count(v => v) + 80);
         Assert.True(mit[(30 * B) + 22] || mit[(30 * B) + 23], "Linker Rand der Scheibe fehlt.");
@@ -104,7 +104,7 @@ public class BildwandlungTests
         // Objekt = Verlauf (über das ganze Bild, kein einheitlicher Rand): links dunkel, rechts hell.
         var p = Bild((x, _) => (byte)(40 + (x * 2)));
 
-        var s = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Standard);
+        var s = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Freigestellt);
 
         var links = Zaehlen(s, (x, _) => x < 20);
         var mitte = Zaehlen(s, (x, _) => x is >= 30 and < 50);
@@ -118,8 +118,8 @@ public class BildwandlungTests
     {
         var p = Bild((x, _) => (byte)(40 + (x * 2)));
 
-        var hell = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Standard with { Intensitaet = 30 }).Count(v => v);
-        var dunkel = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Standard with { Intensitaet = 70 }).Count(v => v);
+        var hell = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Freigestellt with { Intensitaet = 30 }).Count(v => v);
+        var dunkel = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Freigestellt with { Intensitaet = 70 }).Count(v => v);
 
         Assert.True(dunkel > hell * 1.2, $"{hell} → {dunkel}");
     }
@@ -135,7 +135,7 @@ public class BildwandlungTests
             : y == 57 && x is > 20 and < 60 ? (byte)30
             : (byte)240);
 
-        var s = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Standard);
+        var s = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Freigestellt);
 
         Assert.True(Zaehlen(s, (x, y) => x == 5 && y is > 5 and < 55) >= 45, "1-Punkt-Strich senkrecht fehlt.");
         Assert.True(Zaehlen(s, (x, y) => x is 10 or 11 && y is > 5 and < 55) >= 90, "2-Punkt-Strich fehlt.");
@@ -160,4 +160,21 @@ public class BildwandlungTests
         Assert.True(Bildwandlung.Tonkurve(100, 80, 50) < 100);
         Assert.True(Bildwandlung.Tonkurve(100, 20, 50) > 100);
     }
+
+    [Fact]
+    public void Original_schneidet_keinen_Hintergrund_weg()
+    {
+        // Grauer Kopfbereich bis zum Bildrand, darunter weiße Seite mit dunkler Scheibe (wie ein Screenshot).
+        var p = Bild((x, y) => y < 10 ? (byte)190 : InScheibe(x, y) ? (byte)40 : (byte)255);
+
+        var s = Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Original);
+
+        Assert.InRange(Zaehlen(s, (_, y) => y < 9), 9 * B * 0.1, 9 * B * 0.45);
+        Assert.Equal(0, Zaehlen(s, (x, y) => y > 50 && !InScheibe(x, y)));
+        Assert.Equal(0, Zaehlen(Bildwandlung.Wandeln(p, B, H, Bildeinstellungen.Freigestellt), (_, y) => y < 9));
+    }
+
+    [Fact]
+    public void Neue_Bilder_verwenden_die_Vorlage_Original() =>
+        Assert.Equal(Bildeinstellungen.Original, Bildeinstellungen.Standard);
 }

@@ -29,10 +29,20 @@ public enum Hintergrundart
 /// <summary>Einstellungen des Bildkonverters je Bild; alle Regler 0–100.</summary>
 public sealed record Bildeinstellungen
 {
-    public static Bildeinstellungen Standard { get; } = new();
+    /// <summary>Vorlage „Original“: ganzes Bild gleichmäßig gerastert, nichts wird weggeschnitten.</summary>
+    public static Bildeinstellungen Original { get; } = new();
 
-    /// <summary>Wie viel als Hintergrund erkannt wird (höher = mehr).</summary>
-    public int Erkennung { get; init; } = 45;
+    /// <summary>Vorlage „Freigestellt“: Objekt ohne Hintergrund, Tonwerte über das Objekt verteilt.</summary>
+    public static Bildeinstellungen Freigestellt { get; } = new() { Erkennung = 45, Kontrast = 55, Ausgleich = 60 };
+
+    /// <summary>Vorlage „Grafik“: reines Schwarz-Weiß für Logos und Strichzeichnungen.</summary>
+    public static Bildeinstellungen Grafik { get; } = new() { Verfahren = Rasterverfahren.Grafik };
+
+    /// <summary>Einstellung für neue Bilder.</summary>
+    public static Bildeinstellungen Standard => Original;
+
+    /// <summary>Wie viel als Hintergrund erkannt wird (höher = mehr); 0 = nicht trennen, ganzes Bild drucken.</summary>
+    public int Erkennung { get; init; }
 
     /// <summary>Umriss des Objekts als schwarze Linie.</summary>
     public bool Umriss { get; init; } = true;
@@ -40,10 +50,10 @@ public sealed record Bildeinstellungen
     /// <summary>Helligkeit des Objekts: 50 = unverändert, höher = dunkler.</summary>
     public int Intensitaet { get; init; } = 50;
 
-    public int Kontrast { get; init; } = 55;
+    public int Kontrast { get; init; } = 50;
 
     /// <summary>Anteil des Histogramm-Ausgleichs über das Objekt.</summary>
-    public int Ausgleich { get; init; } = 60;
+    public int Ausgleich { get; init; }
 
     /// <summary>Stärke des Nachschärfens.</summary>
     public int Details { get; init; } = 50;
@@ -104,7 +114,10 @@ public static class Bildwandlung
             innen[i] = pbgra[(i * 4) + 3] >= 128;
         }
 
-        var objekt = ObjektErkennen(rot, gruen, blau, innen, breite, hoehe, einstellungen.Erkennung);
+        // Erkennung 0: nichts trennen, das ganze Bild ist das Objekt.
+        var objekt = einstellungen.Erkennung == 0
+            ? (bool[])innen.Clone()
+            : ObjektErkennen(rot, gruen, blau, innen, breite, hoehe, einstellungen.Erkennung);
         var objektGrau = ObjektTonwerte(grau, objekt, breite, hoehe, einstellungen);
 
         var misch = new double[n];
@@ -403,6 +416,12 @@ public static class Bildwandlung
                 var linear = Math.Clamp((grau[i] - lo) / (hi - lo), 0, 1);
                 var ausgeglichen = kumuliert[Stufe(grau[i])] / anzahl;
                 ergebnis[i] = (((1 - aus) * linear) + (aus * ausgeglichen)) * ObjektWeiss;
+
+                // Ganzes Bild: Weiß bleibt Papierweiß, sonst bekämen helle Seiten verstreute Punkte.
+                if (einstellungen.Erkennung == 0 && linear >= 1)
+                {
+                    ergebnis[i] = 255;
+                }
             }
 
             Schaerfen(ergebnis, objekt, breite, hoehe, einstellungen.Details / 40.0);
