@@ -26,7 +26,7 @@
 
 ## Stand
 
-✅ **Version 1.0.2** – alle Meilensteine M0–M8 umgesetzt, Abnahme siehe [docs/ABNAHME.md](docs/ABNAHME.md). Neu in 1.0.2: Bildkonverter (Objekt und Hintergrund getrennt gerastert). Seit 1.0.1: Update-Prüfung auf Knopfdruck. Exakter Druck 40 × 40 mm am Gerät bestätigt. Installer: `tools/installer_bauen.ps1`.
+✅ **Version 1.0.3** – alle Meilensteine M0–M8 umgesetzt, Abnahme siehe [docs/ABNAHME.md](docs/ABNAHME.md). Neu in 1.0.3: Beim Update erscheint das Setup-Fenster ganz vorne. Seit 1.0.2: Bildkonverter (Objekt und Hintergrund getrennt gerastert). Seit 1.0.1: Update-Prüfung auf Knopfdruck. Exakter Druck 40 × 40 mm am Gerät bestätigt. Installer: `tools/installer_bauen.ps1`.
 
 ```bash
 dotnet build PhoMiniPrint.slnx
