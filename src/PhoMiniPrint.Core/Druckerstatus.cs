@@ -30,6 +30,13 @@ public sealed record Druckerstatus(
     public static Druckerstatus Unverbunden { get; } =
         new(Verbindungszustand.NichtVerbunden, null, null, null, Papierzustand.Unbekannt, false, null);
 
+    /// <summary>Dauer des letzten erfolgreichen Verbindungsaufbaus; bleibt nach einer Trennung stehen.</summary>
+    public TimeSpan? Verbindungszeit { get; init; }
+
+    /// <summary>Verbindungszeit für die Anzeige, z. B. „2,4 s“; „–“, solange noch nie verbunden.</summary>
+    public static string VerbindungszeitText(TimeSpan? zeit) =>
+        zeit is { } z ? string.Create(System.Globalization.CultureInfo.GetCultureInfo("de-DE"), $"{z.TotalSeconds:0.0} s") : "–";
+
     /// <summary>Darf jetzt gedruckt werden (kein gemeldetes Papierproblem, nicht überhitzt)?</summary>
     public bool DruckErlaubt => Papier != Papierzustand.KeinPapier && !Ueberhitzt;
 }

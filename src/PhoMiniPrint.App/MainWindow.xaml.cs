@@ -25,7 +25,7 @@ public partial class MainWindow : Window
 
     private readonly Einstellungsspeicher _speicher = new(Einstellungsspeicher.StandardPfad);
     private Einstellungen _einstellungen = Einstellungen.Standard;
-    private bool _einstellungenZurueckgesetzt;
+    private readonly bool _einstellungenZurueckgesetzt;
 
     private readonly Druckerverbindung _drucker;
     private Druckerstatus _druckerstatus = Druckerstatus.Unverbunden;
@@ -33,9 +33,23 @@ public partial class MainWindow : Window
     /// <summary>Regler des Bildkonverters werden gerade aus dem Bild gesetzt, nicht vom Benutzer.</summary>
     private bool _wandlungAnzeigen;
 
+    /// <summary>Lässt die Verbindungszeit mitlaufen, solange verbunden wird.</summary>
+    private readonly System.Windows.Threading.DispatcherTimer _verbindungsuhr = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    private long _verbindetSeit;
+
     public MainWindow()
     {
+        // Als Erstes verbinden: Der Bluetooth-Aufbau dauert 2–4 s und läuft parallel zum Aufbau des Fensters.
+        // Meldungen kommen über den Dispatcher, also erst nach dem Konstruktor an.
+        (_einstellungen, _einstellungenZurueckgesetzt) = _speicher.Laden();
+        _drucker = new Druckerverbindung(() => (_einstellungen.LetzterDrucker, _einstellungen.LetzterPort));
+        _drucker.StatusGeaendert += (_, status) => Dispatcher.BeginInvoke(() => DruckerstatusAnzeigen(status));
+        _drucker.Verbunden += (_, fund) => Dispatcher.BeginInvoke(() => LetztenDruckerMerken(fund));
+        Closed += (_, _) => _drucker.Dispose();
+        _drucker.Starten();
+
         InitializeComponent();
+        _verbindungsuhr.Tick += (_, _) => VerbindungszeitText.Text = Druckerstatus.VerbindungszeitText(System.Diagnostics.Stopwatch.GetElapsedTime(_verbindetSeit));
         Title = $"PhoMiniPrint {Programmversion.Von(typeof(MainWindow).Assembly)}";
 
         Ansicht.Etikett = _etikett;
@@ -55,13 +69,7 @@ public partial class MainWindow : Window
             regler.WertGeaendert += (_, _) => BildWandlung_Geaendert(regler, new RoutedEventArgs());
         }
 
-        EinstellungenLaden();
-
-        _drucker = new Druckerverbindung(() => (_einstellungen.LetzterDrucker, _einstellungen.LetzterPort));
-        _drucker.StatusGeaendert += (_, status) => Dispatcher.BeginInvoke(() => DruckerstatusAnzeigen(status));
-        _drucker.Verbunden += (_, fund) => Dispatcher.BeginInvoke(() => LetztenDruckerMerken(fund));
-        Closed += (_, _) => _drucker.Dispose();
-        _drucker.Starten(); // sofort, nicht erst wenn das Fenster fertig aufgebaut ist
+        EinstellungenAnzeigen();
 
         foreach (var feld in new[] { LaengeFeld, RandLinksFeld, RandRechtsFeld, RandObenFeld, RandUntenFeld })
         {
@@ -94,11 +102,9 @@ public partial class MainWindow : Window
 
     // ---------- Einstellungen (F-10) ----------
 
-    private void EinstellungenLaden()
+    private void EinstellungenAnzeigen()
     {
-        var (einstellungen, zurueckgesetzt) = _speicher.Laden();
-        _einstellungen = einstellungen;
-        _einstellungenZurueckgesetzt = zurueckgesetzt;
+        var einstellungen = _einstellungen;
         _etikett.Laenge = einstellungen.Laenge;
         _etikett.Raender = einstellungen.Raender;
         StaerkeRegler.Wert = einstellungen.StaerkeSchwarzProzent;
@@ -569,6 +575,17 @@ public partial class MainWindow : Window
     /// <summary>Statusleiste: Verbindung, Akku % + Balken, Papier, Verbindungsqualität % + Balken (F-02).</summary>
     private void DruckerstatusAnzeigen(Druckerstatus status)
     {
+        if (status.Zustand == Verbindungszustand.Verbindet && _druckerstatus.Zustand != Verbindungszustand.Verbindet)
+        {
+            _verbindetSeit = System.Diagnostics.Stopwatch.GetTimestamp();
+            _verbindungsuhr.Start();
+        }
+        else if (status.Zustand != Verbindungszustand.Verbindet)
+        {
+            _verbindungsuhr.Stop();
+            VerbindungszeitText.Text = Druckerstatus.VerbindungszeitText(status.Verbindungszeit);
+        }
+
         _druckerstatus = status;
         var name = status.Name ?? "T02";
         var port = status.ComPort is null ? string.Empty : $" ({status.ComPort})";

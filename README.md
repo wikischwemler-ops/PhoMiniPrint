@@ -21,7 +21,7 @@
 - **Kalibrierung** mit Testseite, Werte werden gespeichert
 - **Text mit Symbolen** drucken
 - **Bildkonverter**: druckt Fotos und Screenshots vollständig gerastert, auf Wunsch freigestellt ohne Hintergrund
-- **Verbindet sich von selbst** beim Start und sobald der Drucker eingeschaltet wird
+- **Verbindet sich von selbst** beim Start und sobald der Drucker eingeschaltet wird; die **Verbindungszeit** steht immer in der Statusleiste
 - Verbindung über **Bluetooth**, Oberfläche komplett auf **Deutsch**
 - Windows 11, Auslieferung als **Installer**, C# mit .NET (WPF)
 

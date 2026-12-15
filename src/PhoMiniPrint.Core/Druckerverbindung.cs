@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using PhoMiniPrint.Printer;
 
@@ -15,7 +16,7 @@ public sealed class Druckerverbindung : IDisposable
     public static readonly TimeSpan Abfrageabstand = TimeSpan.FromSeconds(10);
 
     /// <summary>Pause zwischen Verbindungsversuchen kurz nach Start oder Abbruch.</summary>
-    public static readonly TimeSpan KurzePause = TimeSpan.FromSeconds(1);
+    public static readonly TimeSpan KurzePause = TimeSpan.FromMilliseconds(250);
 
     /// <summary>Pause, wenn der Drucker schon länger weg ist (schont andere Bluetooth-Geräte).</summary>
     public static readonly TimeSpan LangePause = TimeSpan.FromSeconds(5);
@@ -42,6 +43,9 @@ public sealed class Druckerverbindung : IDisposable
     private Druckerstatus _status = Druckerstatus.Unverbunden;
     private int _ausfaelle;
     private int _fehlversuche;
+    private bool _sucheErzwingen;
+    private bool _verbindetAngezeigt;
+    private long _beginn;
     private DateTime _getrenntSeit = DateTime.UtcNow;
     private Task? _schleife;
 
@@ -87,7 +91,8 @@ public sealed class Druckerverbindung : IDisposable
             await Task.Run(() =>
             {
                 Trennen();
-                _fehlversuche = 1; // nicht den gemerkten Port nehmen, sondern wirklich suchen
+                _fehlversuche = 0;
+                _sucheErzwingen = true; // nicht den gemerkten Port nehmen, sondern wirklich suchen
                 Abfragen();
             }).ConfigureAwait(false);
         }
@@ -200,18 +205,28 @@ public sealed class Druckerverbindung : IDisposable
 
     /// <summary>
     /// Verbindet mit dem Drucker. Zuerst wird der zuletzt verwendete Port direkt geöffnet (spart die
-    /// Gerätesuche); nach einem Fehlversuch wird beim nächsten Mal gesucht, dann wieder der gemerkte Port.
+    /// Gerätesuche), bei jedem dritten Versuch wird gesucht. Auch ein eingeschalteter T02 antwortet manchmal
+    /// erst beim zweiten Versuch (gemessen: 2 von 8); so lange bleibt die Anzeige „Verbinde …“ stehen.
     /// </summary>
     private bool Verbinden(bool imHintergrund)
     {
-        // Wiederholte Versuche im Hintergrund lassen die Anzeige „nicht verbunden“ stehen (kein Flackern).
+        // Spätere Versuche im Hintergrund lassen die Anzeige „nicht verbunden“ stehen (kein Flackern)
+        // und zählen für die Verbindungszeit einzeln.
+        if (!_verbindetAngezeigt)
+        {
+            _beginn = Stopwatch.GetTimestamp();
+        }
+
         if (!imHintergrund || _fehlversuche == 0)
         {
+            _verbindetAngezeigt = true;
             StatusAendern(_ => Druckerstatus.Unverbunden with { Zustand = Verbindungszustand.Verbindet });
         }
 
         var (adresse, letzterPort) = _zuletztVerwendet();
-        if (_fehlversuche % 2 == 0 && !string.IsNullOrEmpty(adresse) && !string.IsNullOrEmpty(letzterPort))
+        var suchen = _sucheErzwingen || _fehlversuche % 3 == 2;
+        _sucheErzwingen = false;
+        if (!suchen && !string.IsNullOrEmpty(adresse) && !string.IsNullOrEmpty(letzterPort))
         {
             _drucker = new T02Fundstelle(T02Geraet.Geraetenamen[0], adresse, letzterPort);
             var ergebnis = Oeffnen(_drucker, letzterPort, versuche: 1, antwortPruefen: true);
@@ -223,22 +238,29 @@ public sealed class Druckerverbindung : IDisposable
             // Port vorhanden, Drucker antwortet nicht: aus oder außer Reichweite – gleich weiterprobieren.
             if (ergebnis == Oeffnung.NichtErreichbar && imHintergrund)
             {
-                return Fehlgeschlagen();
+                return Fehlgeschlagen(imHintergrund);
             }
         }
 
         _drucker = Druckdienst.DruckerSuchen(adresse);
         if (_drucker?.ComPort is not { } port)
         {
-            return Fehlgeschlagen();
+            return Fehlgeschlagen(imHintergrund);
         }
 
-        return Oeffnen(_drucker, port, imHintergrund ? 1 : 2, antwortPruefen: false) == Oeffnung.Verbunden || Fehlgeschlagen();
+        return Oeffnen(_drucker, port, imHintergrund ? 1 : 2, antwortPruefen: false) == Oeffnung.Verbunden || Fehlgeschlagen(imHintergrund);
     }
 
-    private bool Fehlgeschlagen()
+    private bool Fehlgeschlagen(bool imHintergrund)
     {
         _fehlversuche++;
+        if (imHintergrund && _verbindetAngezeigt && _drucker?.ComPort is not null
+            && _fehlversuche < 3 && Stopwatch.GetElapsedTime(_beginn) < TimeSpan.FromSeconds(12))
+        {
+            return false;
+        }
+
+        _verbindetAngezeigt = false;
         StatusAendern(_ => Druckerstatus.Unverbunden with { Name = _drucker?.Name, ComPort = _drucker?.ComPort });
         return false;
     }
@@ -257,8 +279,11 @@ public sealed class Druckerverbindung : IDisposable
         try
         {
             verbindung.Oeffnen(versuche);
-            Thread.Sleep(300);
-            if (antwortPruefen && verbindung.AbfrageMitAntwort(T02Befehle.AbfrageAkku(), KennungAkku, Antwortfrist).Antwort is null)
+            if (!antwortPruefen)
+            {
+                Thread.Sleep(300);
+            }
+            else if (verbindung.AbfrageMitAntwort(T02Befehle.AbfrageAkku(), KennungAkku, Antwortfrist).Antwort is null)
             {
                 verbindung.Dispose();
                 return Oeffnung.FalscherPort;
@@ -287,8 +312,9 @@ public sealed class Druckerverbindung : IDisposable
         _verbindung = verbindung;
         _ausfaelle = 0;
         _fehlversuche = 0;
+        _verbindetAngezeigt = false;
         _qualitaet.Zuruecksetzen();
-        StatusAendern(s => s with { Zustand = Verbindungszustand.Bereit, Name = drucker.Name, ComPort = port });
+        StatusAendern(s => s with { Zustand = Verbindungszustand.Bereit, Name = drucker.Name, ComPort = port, Verbindungszeit = Stopwatch.GetElapsedTime(_beginn) });
         Verbunden?.Invoke(this, drucker);
         return Oeffnung.Verbunden;
     }
@@ -326,6 +352,7 @@ public sealed class Druckerverbindung : IDisposable
         lock (_statusSperre)
         {
             neu = aenderung(_status);
+            neu = neu with { Verbindungszeit = neu.Verbindungszeit ?? _status.Verbindungszeit };
             if (neu == _status)
             {
                 return;
