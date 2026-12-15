@@ -60,7 +60,7 @@ sequenceDiagram
     participant BT as Windows-Bluetooth
     participant T02 as T02
 
-    loop alle 10 s, außer während eines Drucks
+    loop alle 5 s, außer während eines Drucks
         App->>T02: Abfrage Akku
         T02-->>App: Akkustand
         App->>T02: Abfrage Papier / Deckel

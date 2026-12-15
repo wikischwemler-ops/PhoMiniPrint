@@ -66,7 +66,7 @@ Alle Texte der Oberfläche sind auf Deutsch (NFR-001).
 ## F-02 Druckerstatus anzeigen
 
 1. **Zweck:** Jederzeit sehen, ob der Drucker bereit ist, wie voll der Akku ist, ob Papier da ist und wie gut die Funkverbindung ist.
-2. **Auslöser:** Verbindung hergestellt, danach regelmäßig alle 10 s **[Vorschlag]** und unmittelbar vor jedem Druck.
+2. **Auslöser:** Verbindung hergestellt, danach regelmäßig alle 5 s und unmittelbar vor jedem Druck.
 3. **Voraussetzungen:** F-01 erfolgreich.
 4. **Eingabedaten:** Statusantworten des Druckers (Akku, Papier, Deckel, Überhitzung), Signalstärke von Windows.
 5. **Verarbeitung:**

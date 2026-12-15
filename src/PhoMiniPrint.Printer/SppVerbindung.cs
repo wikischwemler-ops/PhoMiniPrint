@@ -6,10 +6,19 @@ namespace PhoMiniPrint.Printer;
 /// Bluetooth-SPP-Verbindung zum T02 über den virtuellen COM-Port von Windows.
 /// Sendet in Paketen à 128 Byte mit 20 ms Pause (Werte aus dem TiMini-Print-Profil).
 /// </summary>
-public sealed class SppVerbindung : IDisposable
+public sealed class SppVerbindung : IDruckkanal, IDisposable
 {
     public const int Paketgroesse = 128;
     public static readonly TimeSpan Paketpause = TimeSpan.FromMilliseconds(20);
+
+    /// <summary>Höchstdauer je Paket bei Abfragen: kurz, damit eine tote Verbindung schnell auffällt.</summary>
+    public static readonly TimeSpan SchreibfristAbfrage = TimeSpan.FromSeconds(3);
+
+    /// <summary>
+    /// Höchstdauer je Paket bei Druckdaten: Druckt der T02 langsam (dunkle Flächen, hohe Dichte), nimmt er
+    /// zeitweise nichts an. Das ist kein Abbruch.
+    /// </summary>
+    public static readonly TimeSpan SchreibfristDruck = TimeSpan.FromSeconds(30);
 
     private readonly SerialPort _port;
     private readonly T02Antwortleser _leser = new();
@@ -21,7 +30,7 @@ public sealed class SppVerbindung : IDisposable
         _port = new SerialPort(comPort, 115200)
         {
             ReadTimeout = 500,
-            WriteTimeout = 10000,
+            WriteTimeout = (int)SchreibfristAbfrage.TotalMilliseconds,
         };
         _port.DataReceived += (_, _) => Empfangen();
     }
@@ -49,8 +58,9 @@ public sealed class SppVerbindung : IDisposable
         }
     }
 
-    public void Senden(ReadOnlySpan<byte> daten, IProgress<double>? fortschritt = null)
+    public void Senden(ReadOnlySpan<byte> daten, IProgress<double>? fortschritt = null, TimeSpan? schreibfrist = null)
     {
+        _port.WriteTimeout = (int)(schreibfrist ?? SchreibfristAbfrage).TotalMilliseconds;
         for (var start = 0; start < daten.Length; start += Paketgroesse)
         {
             var laenge = Math.Min(Paketgroesse, daten.Length - start);
