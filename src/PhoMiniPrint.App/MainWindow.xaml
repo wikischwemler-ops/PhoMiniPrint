@@ -158,8 +158,21 @@
                 <Border x:Name="BildKarte" Style="{StaticResource Karte}" Visibility="Collapsed">
                     <StackPanel>
                         <TextBlock Style="{StaticResource Ueberschrift}" Text="BILDKONVERTER" />
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="5*" />
+                                <ColumnDefinition Width="7*" />
+                                <ColumnDefinition Width="4*" />
+                            </Grid.ColumnDefinitions>
+                            <RadioButton x:Name="VorlageOriginal" GroupName="Vorlage" Margin="0,0,3,0" Content="Original" Checked="Vorlage_Geaendert"
+                                         ToolTip="Ganzes Bild gleichmäßig gerastert: für Fotos, Screenshots und Bilder mit Text" />
+                            <RadioButton x:Name="VorlageFreigestellt" Grid.Column="1" GroupName="Vorlage" Margin="3,0" Content="Freigestellt" Checked="Vorlage_Geaendert"
+                                         ToolTip="Hintergrund weglassen und das Objekt hervorheben: für Porträts und einzelne Gegenstände" />
+                            <RadioButton x:Name="VorlageGrafik" Grid.Column="2" GroupName="Vorlage" Margin="3,0,0,0" Content="Logo" Checked="Vorlage_Geaendert"
+                                         ToolTip="Reines Schwarz-Weiß ohne Raster: für Logos und Strichzeichnungen" />
+                        </Grid>
                         <s:KleinRegler x:Name="ErkennungRegler" Titel="Hintergrund-Erkennung"
-                                       ToolTip="Höher = mehr wird als Hintergrund erkannt (vom Bildrand aus)" />
+                                       ToolTip="0 = ganzes Bild drucken; höher = mehr wird als Hintergrund erkannt (vom Bildrand aus)" />
                         <CheckBox x:Name="UmrissFeld" Margin="0,8,0,0" Foreground="{StaticResource Text}" Content="Umriss des Objekts als Linie"
                                   Checked="BildWandlung_Geaendert" Unchecked="BildWandlung_Geaendert" />
 
@@ -178,16 +191,18 @@
                                          ToolTip="Feste Schwelle: für Logos und Strichzeichnungen" />
                         </UniformGrid>
 
-                        <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" Text="Hintergrund" />
-                        <UniformGrid Columns="3" Margin="0,6,0,0">
-                            <RadioButton x:Name="HintergrundWeiss" GroupName="Hintergrund" Margin="0,0,3,0" Content="Weiß" Checked="BildWandlung_Geaendert"
-                                         ToolTip="Hintergrund wird nicht bedruckt" />
-                            <RadioButton x:Name="HintergrundFlaeche" GroupName="Hintergrund" Margin="3,0" Content="Flächig" Checked="BildWandlung_Geaendert"
-                                         ToolTip="Gleichmäßige, ruhige Fläche im eingestellten Grauton" />
-                            <RadioButton x:Name="HintergrundBild" GroupName="Hintergrund" Margin="3,0,0,0" Content="Bild" Checked="BildWandlung_Geaendert"
-                                         ToolTip="Hintergrund bleibt sichtbar, abgeschwächt" />
-                        </UniformGrid>
-                        <s:KleinRegler x:Name="HintergrundRegler" Titel="Ton" />
+                        <StackPanel x:Name="HintergrundBereich">
+                            <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" Text="Hintergrund" />
+                            <UniformGrid Columns="3" Margin="0,6,0,0">
+                                <RadioButton x:Name="HintergrundWeiss" GroupName="Hintergrund" Margin="0,0,3,0" Content="Weiß" Checked="BildWandlung_Geaendert"
+                                             ToolTip="Hintergrund wird nicht bedruckt" />
+                                <RadioButton x:Name="HintergrundFlaeche" GroupName="Hintergrund" Margin="3,0" Content="Flächig" Checked="BildWandlung_Geaendert"
+                                             ToolTip="Gleichmäßige, ruhige Fläche im eingestellten Grauton" />
+                                <RadioButton x:Name="HintergrundBild" GroupName="Hintergrund" Margin="3,0,0,0" Content="Bild" Checked="BildWandlung_Geaendert"
+                                             ToolTip="Hintergrund bleibt sichtbar, abgeschwächt" />
+                            </UniformGrid>
+                            <s:KleinRegler x:Name="HintergrundRegler" Titel="Ton" />
+                        </StackPanel>
                         <Button Margin="0,10,0,0" Content="Zurücksetzen" Click="BildWandlungZuruecksetzen_Click" />
                     </StackPanel>
                 </Border>

@@ -29,6 +29,7 @@ public sealed class KalibrierungTests : IDisposable
             DruckdichteProzent = 80,
             Kalibrierung = new Kalibrierung(1.0125, 0.995),
             LetzterDrucker = "AABBCCDDEEFF",
+            LetzterPort = "COM7",
         };
 
         Assert.True(new Einstellungsspeicher(Pfad).Speichern(gespeichert));

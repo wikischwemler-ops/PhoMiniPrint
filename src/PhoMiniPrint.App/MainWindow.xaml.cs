@@ -57,10 +57,11 @@ public partial class MainWindow : Window
 
         EinstellungenLaden();
 
-        _drucker = new Druckerverbindung(() => _einstellungen.LetzterDrucker);
+        _drucker = new Druckerverbindung(() => (_einstellungen.LetzterDrucker, _einstellungen.LetzterPort));
         _drucker.StatusGeaendert += (_, status) => Dispatcher.BeginInvoke(() => DruckerstatusAnzeigen(status));
         _drucker.Verbunden += (_, fund) => Dispatcher.BeginInvoke(() => LetztenDruckerMerken(fund));
         Closed += (_, _) => _drucker.Dispose();
+        _drucker.Starten(); // sofort, nicht erst wenn das Fenster fertig aufgebaut ist
 
         foreach (var feld in new[] { LaengeFeld, RandLinksFeld, RandRechtsFeld, RandObenFeld, RandUntenFeld })
         {
@@ -88,8 +89,6 @@ public partial class MainWindow : Window
                 MessageBox.Show(this, "Die gespeicherten Einstellungen waren nicht lesbar. Einstellungen wurden zurückgesetzt.",
                     "Einstellungen", MessageBoxButton.OK, MessageBoxImage.Information);
             }
-
-            _drucker.Starten();
         };
     }
 
@@ -217,6 +216,11 @@ public partial class MainWindow : Window
     private void BildWandlungAnzeigen(Bildeinstellungen w)
     {
         _wandlungAnzeigen = true;
+        VorlageOriginal.IsChecked = w == Bildeinstellungen.Original;
+        VorlageFreigestellt.IsChecked = w == Bildeinstellungen.Freigestellt;
+        VorlageGrafik.IsChecked = w == Bildeinstellungen.Grafik;
+        // Ohne Trennung gibt es weder Umriss noch Hintergrund einzustellen.
+        UmrissFeld.Visibility = HintergrundBereich.Visibility = w.Erkennung > 0 ? Visibility.Visible : Visibility.Collapsed;
         ErkennungRegler.Wert = w.Erkennung;
         UmrissFeld.IsChecked = w.Umriss;
         IntensitaetRegler.Wert = w.Intensitaet;
@@ -256,6 +260,19 @@ public partial class MainWindow : Window
                 : HintergrundBild.IsChecked == true ? Hintergrundart.Bild : Hintergrundart.Weiss,
             HintergrundWert = HintergrundRegler.Wert,
         };
+        BildWandlungAnzeigen(bild.Wandlung);
+        AktualisierenPlanen();
+    }
+
+    private void Vorlage_Geaendert(object sender, RoutedEventArgs e)
+    {
+        if (_wandlungAnzeigen || !IsInitialized || Ansicht?.Auswahl is not BildElement bild)
+        {
+            return;
+        }
+
+        bild.Wandlung = VorlageFreigestellt.IsChecked == true ? Bildeinstellungen.Freigestellt
+            : VorlageGrafik.IsChecked == true ? Bildeinstellungen.Grafik : Bildeinstellungen.Original;
         BildWandlungAnzeigen(bild.Wandlung);
         AktualisierenPlanen();
     }
@@ -541,9 +558,10 @@ public partial class MainWindow : Window
 
     private void LetztenDruckerMerken(Printer.T02Fundstelle fund)
     {
-        if (!string.Equals(fund.Adresse, _einstellungen.LetzterDrucker, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(fund.Adresse, _einstellungen.LetzterDrucker, StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(fund.ComPort, _einstellungen.LetzterPort, StringComparison.OrdinalIgnoreCase))
         {
-            _einstellungen = _einstellungen with { LetzterDrucker = fund.Adresse };
+            _einstellungen = _einstellungen with { LetzterDrucker = fund.Adresse, LetzterPort = fund.ComPort };
             EinstellungenSpeichern();
         }
     }
@@ -559,7 +577,7 @@ public partial class MainWindow : Window
             Verbindungszustand.Bereit => ($"{name} bereit{port}", "Erfolg"),
             Verbindungszustand.Druckt => ($"{name} druckt{port}", "Akzent"),
             Verbindungszustand.Verbindet => ("Verbinde mit dem Drucker …", "TextGedimmt"),
-            _ => (status.Name is null ? "Kein gekoppelter T02 gefunden" : $"{name} nicht verbunden – eingeschaltet?", "Fehler"),
+            _ => (status.Name is null ? "Kein gekoppelter T02 gefunden" : $"{name} nicht verbunden – bitte einschalten", "Fehler"),
         };
         DruckerPunkt.Fill = (Brush)FindResource(farbe);
 

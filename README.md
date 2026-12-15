@@ -20,7 +20,8 @@
 - Ränder links, rechts, oben und unten einzeln einstellbar
 - **Kalibrierung** mit Testseite, Werte werden gespeichert
 - **Text mit Symbolen** drucken
-- **Bildkonverter**: Objekt und Hintergrund werden getrennt in Graustufen umgesetzt und gerastert, damit Fotos erkennbar bleiben
+- **Bildkonverter**: druckt Fotos und Screenshots vollständig gerastert, auf Wunsch freigestellt ohne Hintergrund
+- **Verbindet sich von selbst** beim Start und sobald der Drucker eingeschaltet wird
 - Verbindung über **Bluetooth**, Oberfläche komplett auf **Deutsch**
 - Windows 11, Auslieferung als **Installer**, C# mit .NET (WPF)
 
@@ -44,15 +45,17 @@ dotnet test PhoMiniPrint.slnx
 
 ## Bildkonverter
 
-Ein Thermodrucker kennt nur Schwarz und Weiß. Damit Fotos und Grafiken trotzdem erkennbar bleiben, wandelt PhoMiniPrint jedes Bild in Druckauflösung (8 Punkte/mm) so um:
+Ein Thermodrucker kennt nur Schwarz und Weiß. PhoMiniPrint wandelt jedes Bild deshalb in Druckauflösung (8 Punkte/mm) um. Drei Vorlagen stehen zur Wahl:
 
-1. **Objekt erkennen** – vom Bildrand aus wird der Hintergrund gesucht (folgt auch Verläufen wie Himmel); der Rest ist das Objekt. Findet sich kein klares Objekt, gilt das ganze Bild als Objekt.
-2. **Graustufen getrennt gewichten** – das Objekt nutzt den vollen Bereich von Weiß bis Schwarz (Tonwert-Ausgleich nur über das Objekt), helle Flächen wie Haut behalten Zeichnung. Der Hintergrund bleibt **weiß**, wird eine ruhige **Fläche** in einem wählbaren Grau oder bleibt abgeschwächt als **Bild** sichtbar.
-3. **Rastern** – Objekt mit Fehlerstreuung (Atkinson oder Floyd–Steinberg) oder als **Grafik** mit fester Schwelle für Logos; auf Wunsch mit Umrisslinie.
+- **Original** (Standard) – das ganze Bild wird gleichmäßig gerastert, nichts wird weggeschnitten; Weiß bleibt Papierweiß, kleine Schrift bleibt scharf. Für Fotos, Screenshots und Bilder mit Text.
+- **Freigestellt** – vom Bildrand aus wird der Hintergrund gesucht und weggelassen (wahlweise als ruhige **Fläche** oder abgeschwächtes **Bild** gedruckt); die Tonwerte werden nur über das Objekt verteilt, auf Wunsch mit Umrisslinie. Für Porträts und einzelne Gegenstände.
+- **Logo** – reines Schwarz-Weiß mit fester Schwelle. Für Logos und Strichzeichnungen.
+
+Jede Vorlage lässt sich mit den Reglern weiter anpassen (Intensität, Kontrast, Tonwert-Ausgleich, Details, Rasterung nach Atkinson oder Floyd–Steinberg).
 
 Die Regler stehen unter **BILDKONVERTER**, sobald ein Bild ausgewählt ist, und gelten je Bild. Die Bandansicht zeigt sofort das Druckergebnis. Text wird weiterhin scharf über **Stärke für Schwarz** gedruckt.
 
-<img src="docs/bilder/bildkonverter.png" alt="Bandansicht mit gerastertem Demo-Porträt und Karte Bildkonverter mit Reglern für Hintergrund-Erkennung, Intensität, Kontrast, Tonwert-Ausgleich und Details" width="720">
+<img src="docs/bilder/bildkonverter.png" alt="Bandansicht mit gerastertem Demo-Porträt samt Himmel und Karte Bildkonverter mit den Vorlagen Original, Freigestellt und Logo" width="720">
 
 ## Installer bauen
 
