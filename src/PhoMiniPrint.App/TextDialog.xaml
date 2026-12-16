@@ -32,11 +32,11 @@
                 <TextBlock Text="F" FontWeight="Bold" />
             </ToggleButton>
             <StackPanel Grid.Column="6" Orientation="Horizontal">
-                <RadioButton x:Name="Links" GroupName="Ausrichtung" Width="34" Margin="0,0,3,0" ToolTip="Links" Click="Einstellung_Geaendert"
+                <RadioButton x:Name="Links" GroupName="Ausrichtung" Width="34" Margin="0,0,3,0" ToolTip="Linksbündig" Click="Einstellung_Geaendert"
                              FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Content="&#xE8E4;" />
-                <RadioButton x:Name="Mittig" GroupName="Ausrichtung" Width="34" Margin="0,0,3,0" ToolTip="Mittig" Click="Einstellung_Geaendert"
+                <RadioButton x:Name="Mittig" GroupName="Ausrichtung" Width="34" Margin="0,0,3,0" ToolTip="Zentriert" Click="Einstellung_Geaendert"
                              FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Content="&#xE8E3;" />
-                <RadioButton x:Name="Rechts" GroupName="Ausrichtung" Width="34" ToolTip="Rechts" Click="Einstellung_Geaendert"
+                <RadioButton x:Name="Rechts" GroupName="Ausrichtung" Width="34" ToolTip="Rechtsbündig" Click="Einstellung_Geaendert"
                              FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Content="&#xE8E2;" />
             </StackPanel>
         </Grid>

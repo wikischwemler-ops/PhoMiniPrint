@@ -15,7 +15,7 @@
                 <TextBlock Style="{StaticResource Ueberschrift}" Text="1 · TESTSEITE DRUCKEN" />
                 <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
                            Text="Druckt einen Rahmen mit dem Sollmaß 80 × 40 mm (verbraucht etwa 91 mm Papier)." />
-                <Button x:Name="TestseiteKnopf" HorizontalAlignment="Left" Padding="16,6" Click="Testseite_Click">
+                <Button x:Name="TestseiteKnopf" HorizontalAlignment="Left" Padding="16,6" Click="Testseite_Click" ToolTip="Druckt ein Rechteck zum Nachmessen">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE749;" VerticalAlignment="Center" Margin="0,0,8,0" />
                         <TextBlock Text="Testseite drucken" />
@@ -39,10 +39,10 @@
                         <RowDefinition />
                     </Grid.RowDefinitions>
                     <TextBlock VerticalAlignment="Center" Text="Länge (entlang des Bandes, soll 80 mm)" />
-                    <TextBox x:Name="LaengeFeld" Grid.Column="1" Text="80" TextChanged="Feld_TextChanged" />
+                    <TextBox x:Name="LaengeFeld" Grid.Column="1" Text="80" ToolTip="Gemessene Länge des gedruckten Rechtecks" TextChanged="Feld_TextChanged" />
                     <TextBlock Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextGedimmt}" Text="mm" />
                     <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="Höhe (quer zum Band, soll 40 mm)" />
-                    <TextBox x:Name="HoeheFeld" Grid.Row="2" Grid.Column="1" Text="40" TextChanged="Feld_TextChanged" />
+                    <TextBox x:Name="HoeheFeld" Grid.Row="2" Grid.Column="1" Text="40" ToolTip="Gemessene Höhe des gedruckten Rechtecks" TextChanged="Feld_TextChanged" />
                     <TextBlock Grid.Row="2" Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextGedimmt}" Text="mm" />
                 </Grid>
                 <TextBlock x:Name="ErgebnisText" Margin="0,12,0,0" TextWrapping="Wrap" />
@@ -54,7 +54,7 @@
         <DockPanel>
             <Button DockPanel.Dock="Left" Padding="14,6" Content="Zurücksetzen" ToolTip="Beide Faktoren auf 1,0 setzen" Click="Zuruecksetzen_Click" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button x:Name="SpeichernKnopf" Style="{StaticResource KnopfHaupt}" FontSize="13" Padding="22,6" Content="Speichern" Click="Speichern_Click" />
+                <Button x:Name="SpeichernKnopf" Style="{StaticResource KnopfHaupt}" FontSize="13" Padding="22,6" Content="Speichern" Click="Speichern_Click" ToolTip="Faktoren übernehmen; sie gelten für alle Ausdrucke" />
                 <Button Margin="8,0,0,0" Padding="18,6" IsCancel="True" Content="Schließen" />
             </StackPanel>
         </DockPanel>
