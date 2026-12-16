@@ -100,7 +100,7 @@
                                 <ColumnDefinition Width="30" />
                             </Grid.ColumnDefinitions>
                             <TextBlock VerticalAlignment="Center" Text="Länge" />
-                            <TextBox x:Name="LaengeFeld" Grid.Column="1" Text="40" />
+                            <TextBox x:Name="LaengeFeld" Grid.Column="1" Text="40" ToolTip="Länge des Etiketts entlang des Bandes" />
                             <TextBlock Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextGedimmt}" Text="mm" />
                         </Grid>
                         <TextBlock Margin="0,6,0,10" FontSize="11" Foreground="{StaticResource TextGedimmt}" TextWrapping="Wrap"
@@ -160,15 +160,15 @@
                         </Grid>
                         <TextBlock Margin="0,10,0,6" Text="Drehen" />
                         <UniformGrid Columns="4">
-                            <RadioButton x:Name="Drehen0" GroupName="Drehung" Margin="0,0,3,0" Content="0°" Click="Drehen_Click" Tag="0" />
-                            <RadioButton x:Name="Drehen90" GroupName="Drehung" Margin="3,0" Content="90°" Click="Drehen_Click" Tag="90" />
-                            <RadioButton x:Name="Drehen180" GroupName="Drehung" Margin="3,0" Content="180°" Click="Drehen_Click" Tag="180" />
-                            <RadioButton x:Name="Drehen270" GroupName="Drehung" Margin="3,0,0,0" Content="270°" Click="Drehen_Click" Tag="270" />
+                            <RadioButton x:Name="Drehen0" GroupName="Drehung" Margin="0,0,3,0" Content="0°" Click="Drehen_Click" Tag="0" ToolTip="Nicht gedreht" />
+                            <RadioButton x:Name="Drehen90" GroupName="Drehung" Margin="3,0" Content="90°" Click="Drehen_Click" Tag="90" ToolTip="Um 90° drehen" />
+                            <RadioButton x:Name="Drehen180" GroupName="Drehung" Margin="3,0" Content="180°" Click="Drehen_Click" Tag="180" ToolTip="Auf den Kopf stellen" />
+                            <RadioButton x:Name="Drehen270" GroupName="Drehung" Margin="3,0,0,0" Content="270°" Click="Drehen_Click" Tag="270" ToolTip="Um 270° drehen" />
                         </UniformGrid>
-                        <Button x:Name="TextBearbeitenKnopf" Margin="0,8,0,0" Content="Text bearbeiten …" Click="TextBearbeiten_Click" />
+                        <Button x:Name="TextBearbeitenKnopf" Margin="0,8,0,0" Content="Text bearbeiten …" Click="TextBearbeiten_Click" ToolTip="Text, Schrift und Ausrichtung ändern" />
                         <UniformGrid Columns="2" Margin="0,8,0,0">
-                            <Button Margin="0,0,3,0" Content="Maximal einpassen" Click="Einpassen_Click" />
-                            <Button Margin="3,0,0,0" Content="Entfernen" Click="Entfernen_Click" />
+                            <Button Margin="0,0,3,0" Content="Maximal einpassen" Click="Einpassen_Click" ToolTip="So groß wie möglich innerhalb der Ränder" />
+                            <Button Margin="3,0,0,0" Content="Entfernen" Click="Entfernen_Click" ToolTip="Ausgewähltes Element vom Etikett nehmen (Entf)" />
                         </UniformGrid>
                     </StackPanel>
                 </Border>
@@ -192,11 +192,12 @@
                         <s:KleinRegler x:Name="ErkennungRegler" Titel="Hintergrund-Erkennung"
                                        ToolTip="0 = ganzes Bild drucken; höher = mehr wird als Hintergrund erkannt (vom Bildrand aus)" />
                         <CheckBox x:Name="UmrissFeld" Margin="0,8,0,0" Foreground="{StaticResource Text}" Content="Umriss des Objekts als Linie"
+                                  ToolTip="Zeichnet eine Linie um das freigestellte Objekt"
                                   Checked="BildWandlung_Geaendert" Unchecked="BildWandlung_Geaendert" />
 
                         <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" Text="Objekt" />
                         <s:KleinRegler x:Name="IntensitaetRegler" Titel="Intensität" ToolTip="Links heller, rechts dunkler; 50 % = Originalhelligkeit" />
-                        <s:KleinRegler x:Name="KontrastRegler" Titel="Kontrast" />
+                        <s:KleinRegler x:Name="KontrastRegler" Titel="Kontrast" ToolTip="Höher = helle Stellen heller, dunkle dunkler" />
                         <s:KleinRegler x:Name="AusgleichRegler" Titel="Tonwert-Ausgleich"
                                        ToolTip="Verteilt die Tonwerte über das Objekt: helle Flächen behalten Zeichnung" />
                         <s:KleinRegler x:Name="DetailsRegler" Titel="Details / Kanten" ToolTip="Schärft feine Details nach" />
@@ -219,9 +220,9 @@
                                 <RadioButton x:Name="HintergrundBild" GroupName="Hintergrund" Margin="3,0,0,0" Content="Bild" Checked="BildWandlung_Geaendert"
                                              ToolTip="Hintergrund bleibt sichtbar, abgeschwächt" />
                             </UniformGrid>
-                            <s:KleinRegler x:Name="HintergrundRegler" Titel="Ton" />
+                            <s:KleinRegler x:Name="HintergrundRegler" Titel="Ton" ToolTip="Wie dunkel der Hintergrund gedruckt wird" />
                         </StackPanel>
-                        <Button Margin="0,10,0,0" Content="Zurücksetzen" Click="BildWandlungZuruecksetzen_Click" />
+                        <Button Margin="0,10,0,0" Content="Zurücksetzen" Click="BildWandlungZuruecksetzen_Click" ToolTip="Bildkonverter für dieses Bild auf die Standardwerte setzen" />
                     </StackPanel>
                 </Border>
 
@@ -238,7 +239,8 @@
 
                 <TextBlock x:Name="FehlerText" Foreground="{StaticResource Fehler}" TextWrapping="Wrap" Margin="2,0,2,8" Visibility="Collapsed" />
 
-                <Button x:Name="DruckenKnopf" Style="{StaticResource KnopfHaupt}" Click="Drucken_Click" IsEnabled="False">
+                <Button x:Name="DruckenKnopf" Style="{StaticResource KnopfHaupt}" Click="Drucken_Click" IsEnabled="False"
+                        ToolTip="Etikett drucken (Strg+P)" ToolTipService.ShowOnDisabled="True">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE749;" FontSize="17" Foreground="White" VerticalAlignment="Center" Margin="0,0,10,0" />
                         <TextBlock Text="Drucken" Foreground="White" />
@@ -265,13 +267,13 @@
                         <TextBlock x:Name="IllustrationText" HorizontalAlignment="Center" Margin="0,6,0,14" Foreground="{StaticResource TextGedimmt}"
                                    Text="PNG oder JPG hierher ziehen, ein Bild öffnen oder einen Text mit Symbolen schreiben" />
                         <StackPanel x:Name="StartKnoepfe" Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Button Padding="18,7" Click="BildEinfuegen_Click">
+                            <Button Padding="18,7" Click="BildEinfuegen_Click" ToolTip="Bild vom Computer einfügen (Strg+O); Bilder lassen sich auch hierher ziehen">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xEB9F;" VerticalAlignment="Center" Margin="0,0,8,0" />
                                     <TextBlock Text="Bild einfügen …" />
                                 </StackPanel>
                             </Button>
-                            <Button Margin="10,0,0,0" Padding="18,7" Click="TextEinfuegen_Click">
+                            <Button Margin="10,0,0,0" Padding="18,7" Click="TextEinfuegen_Click" ToolTip="Text mit eigener Schrift einfügen (Strg+T)">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE8D2;" VerticalAlignment="Center" Margin="0,0,8,0" />
                                     <TextBlock Text="Text einfügen …" />
