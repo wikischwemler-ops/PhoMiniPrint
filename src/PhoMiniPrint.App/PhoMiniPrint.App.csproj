@@ -8,6 +8,7 @@
     <AssemblyName>PhoMiniPrint</AssemblyName>
     <!-- Icon für EXE, Startmenü und Installer (erzeugt mit tools/icon_erzeugen.ps1). -->
     <ApplicationIcon>PhoMiniPrint.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <Description>PhoMiniPrint – exakt drucken auf dem Phomemo T02</Description>
     <!-- Nur deutsche Sprachressourcen des Frameworks ausliefern (NFR-001), spart Platz im Installer. -->
     <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
