@@ -35,3 +35,27 @@ jobs:
           path: |
             artefakte/mcp/phominiprint-mcp.exe
             NOTICE
+
+  # Nur auf Knopfdruck (Run workflow). Nie „latest“: Die Programme suchen dort ihre eigenen Updates.
+  release:
+    needs: bauen
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phominiprint-mcp
+          path: artifact
+      - run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/PhoMiniPrint.Mcp/PhoMiniPrint.Mcp.csproj)
+          test -n "$version"
+          mkdir release && find artifact -type f -exec mv {} release/ \;
+          (cd release && sha256sum phominiprint-mcp.exe > SHA256SUMS.txt)
+          gh release create "mcp-v$version" release/* --target "$GITHUB_SHA" --latest=false \
+            --title "MCP-Server $version" --notes-file .github/mcp-release.md
