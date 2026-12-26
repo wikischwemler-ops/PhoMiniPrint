@@ -2,7 +2,8 @@
 # 1. Version aus Directory.Build.props lesen (einzige Quelle, FR-018)
 # 2. dotnet publish: self-contained für win-x64, .NET-Laufzeit eingebaut
 # 3. Inno Setup (ISCC) mit Version und Quellordner aufrufen
-# 4. artefakte\SHA256SUMS.txt schreiben (für die Update-Prüfung im Programm)
+# 4. MCP-Server als einzelne Datei artefakte\phominiprint-mcp.exe bauen
+# 5. artefakte\SHA256SUMS.txt schreiben (für die Update-Prüfung im Programm)
 # Aufruf: powershell -ExecutionPolicy Bypass -File tools\installer_bauen.ps1
 
 $ErrorActionPreference = 'Stop'
@@ -34,13 +35,25 @@ Write-Host "Baue Installer mit $iscc ..."
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup ist fehlgeschlagen.' }
 
 $setup = Join-Path $wurzel "artefakte\PhoMiniPrint-Setup-$version.exe"
+
+Write-Host "Baue MCP-Server ..."
+$mcpOrdner = Join-Path $wurzel 'artefakte\mcp'
+dotnet publish (Join-Path $wurzel 'src\PhoMiniPrint.Mcp\PhoMiniPrint.Mcp.csproj') `
+    -c Release -r win-x64 --self-contained true `
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+    -p:EnableCompressionInSingleFile=true -p:DebugType=none `
+    -o $mcpOrdner
+if ($LASTEXITCODE -ne 0) { throw 'dotnet publish für den MCP-Server ist fehlgeschlagen.' }
+$mcp = Join-Path $wurzel 'artefakte\phominiprint-mcp.exe'
+Copy-Item (Join-Path $mcpOrdner 'phominiprint-mcp.exe') $mcp -Force
+
 # Prüfsummendatei im Format von sha256sum (Hex klein, zwei Leerzeichen, LF).
-# Wird zusammen mit dem Installer an jedes Release gehängt; das Programm installiert nur geprüfte Installer.
-$hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+# Wird zusammen mit Installer und MCP-Server an jedes Release gehängt; das Programm installiert nur geprüfte Installer.
 $summen = Join-Path $wurzel 'artefakte\SHA256SUMS.txt'
-[System.IO.File]::WriteAllText($summen, "$hash  $(Split-Path -Leaf $setup)`n", (New-Object System.Text.UTF8Encoding($false)))
+$zeilen = $setup, $mcp | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant())  $(Split-Path -Leaf $_)`n" }
+[System.IO.File]::WriteAllText($summen, -join $zeilen, (New-Object System.Text.UTF8Encoding($false)))
 
 Write-Host "Fertig: $setup ($([math]::Round((Get-Item $setup).Length / 1MB, 1)) MB)"
 Write-Host "Prüfsumme: $summen"
-Write-Host "Release: beide Dateien hochladen, z. B. gh release create v$version `"$setup`" `"$summen`""
+Write-Host "Release: alle drei Dateien hochladen, z. B. gh release create v$version `"$setup`" `"$mcp`" `"$summen`""
 

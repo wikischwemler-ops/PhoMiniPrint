@@ -1,0 +1,37 @@
+name: MCP-Server
+on:
+  pull_request:
+    paths: ["src/**", "tests/**", "tools/mcp_pruefen.py", "*.props", "*.slnx", ".github/workflows/mcp.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bauen:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests/PhoMiniPrint.Tests -c Release
+      - run: >
+          dotnet publish src/PhoMiniPrint.Mcp -c Release -r win-x64 --self-contained -o artefakte/mcp
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none
+      - run: pip install "mcp>=1.10,<2"
+      - name: Mit dem offiziellen Client ausprobieren
+        shell: bash
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          ls -l artefakte/mcp
+          python tools/mcp_pruefen.py artefakte/mcp/phominiprint-mcp.exe \
+            drucker_status \
+            'etikett_vorschau={"text":"Größe: 20 °C ✓"}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phominiprint-mcp
+          path: |
+            artefakte/mcp/phominiprint-mcp.exe
+            NOTICE

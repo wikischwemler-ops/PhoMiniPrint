@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PhoMiniPrint.Core\PhoMiniPrint.Core.csproj" />
+    <ProjectReference Include="..\..\src\PhoMiniPrint.Mcp\PhoMiniPrint.Mcp.csproj" />
     <ProjectReference Include="..\..\src\PhoMiniPrint.Printer\PhoMiniPrint.Printer.csproj" />
   </ItemGroup>
 
