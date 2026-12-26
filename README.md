@@ -61,19 +61,25 @@ Die Regler stehen unter **BILDKONVERTER**, sobald ein Bild ausgewählt ist, und 
 
 ## KI-Anbindung (MCP)
 
-Mit `phominiprint-mcp.exe` können KI-Assistenten wie Claude Etiketten entwerfen und drucken, über das [Model Context Protocol](https://modelcontextprotocol.io). Es ist eine einzelne Datei und braucht das installierte Programm nicht; Ränder, Kalibrierung und Druckdichte übernimmt sie aus dessen Einstellungen.
+Mit `phominiprint-mcp.exe` können KI-Assistenten Etiketten entwerfen und drucken, über das [Model Context Protocol](https://modelcontextprotocol.io). Es ist eine einzelne Datei und braucht das installierte Programm nicht; Ränder, Kalibrierung und Druckdichte übernimmt sie aus dessen Einstellungen.
 
-Datei von den [Releases](https://github.com/wikischwemler-ops/PhoMiniPrint/releases) („MCP-Server“) laden, in einen Ordner deiner Wahl legen und einmal eintragen:
+Datei von den [Releases](https://github.com/wikischwemler-ops/PhoMiniPrint/releases) („PhoMiniPrint MCP“) laden, in einen Ordner deiner Wahl legen und einmal eintragen.
 
-```
-claude mcp add --scope user phominiprint -- "C:\Tools\phominiprint-mcp.exe"
-```
-
-Für Claude Desktop unter Einstellungen, Entwickler, Konfiguration bearbeiten:
+Der Server läuft mit jedem KI-Programm, das MCP über stdio unterstützt. Die meisten nehmen diesen Eintrag in ihrer MCP-Konfiguration:
 
 ```json
-{ "mcpServers": { "phominiprint": { "command": "C:\\Tools\\phominiprint-mcp.exe" } } }
+{"mcpServers": {"phominiprint": {"command": "C:\\Tools\\phominiprint-mcp.exe"}}}
 ```
+
+| Programm | Wo eintragen |
+|---|---|
+| Claude Desktop | Einstellungen, Entwickler, Konfiguration bearbeiten |
+| Gemini CLI | `%USERPROFILE%\.gemini\settings.json` |
+| GitHub Copilot | `%USERPROFILE%\.copilot\mcp-config.json`, im Eintrag zusätzlich `"type": "stdio", "tools": ["*"]` |
+| ChatGPT, Codex | `codex mcp add phominiprint -- "C:\Tools\phominiprint-mcp.exe"` |
+| Claude Code | `claude mcp add --scope user phominiprint -- "C:\Tools\phominiprint-mcp.exe"` |
+
+Andere Programme: dort einen MCP-Server vom Typ „stdio“ mit demselben Befehl anlegen.
 
 | Werkzeug | Aufgabe |
 |---|---|

@@ -57,5 +57,10 @@ jobs:
           test -n "$version"
           mkdir release && find artifact -type f -exec mv {} release/ \;
           (cd release && sha256sum phominiprint-mcp.exe > SHA256SUMS.txt)
-          gh release create "mcp-v$version" release/* --target "$GITHUB_SHA" --latest=false \
-            --title "MCP-Server $version" --notes-file .github/mcp-release.md
+          text=(--title "PhoMiniPrint MCP $version" --notes-file .github/mcp-release.md)
+          if gh release view "mcp-v$version" > /dev/null 2>&1; then
+            # schon veröffentlicht: nur Titel und Text anpassen, die Dateien bleiben
+            gh release edit "mcp-v$version" "${text[@]}"
+          else
+            gh release create "mcp-v$version" release/* --target "$GITHUB_SHA" --latest=false "${text[@]}"
+          fi
