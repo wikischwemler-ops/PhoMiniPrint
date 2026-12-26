@@ -26,6 +26,7 @@ public partial class KalibrierDialog : Window
     {
         ArgumentNullException.ThrowIfNull(bisher);
         InitializeComponent();
+        Bildschirmpassung.Dialog(this, MainWindow.Entwurf);
         _bisher = bisher;
         TestseiteKnopf.IsEnabled = druckenMoeglich;
         AktuellText.Text = $"Aktuelle Faktoren: Länge × {bisher.FaktorLaenge.ToString("0.0000", Deutsch)} · Höhe × {bisher.FaktorHoehe.ToString("0.0000", Deutsch)}";

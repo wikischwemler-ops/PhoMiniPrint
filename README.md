@@ -23,6 +23,7 @@
 - **Bildkonverter**: druckt Fotos und Screenshots vollständig gerastert, auf Wunsch freigestellt ohne Hintergrund
 - **Verbindet sich von selbst** beim Start und sobald der Drucker eingeschaltet wird; die **Verbindungszeit** ab Programmstart steht immer in der Statusleiste
 - Verbindung über **Bluetooth**, Oberfläche komplett auf **Deutsch**
+- **Jede Bildschirmgröße**: Das Fenster öffnet auf jedem Bildschirm (13 bis 27 Zoll) vollständig sichtbar, der Inhalt wächst und schrumpft im Verhältnis mit; nach einem Bildschirmwechsel kommt das Fenster von selbst zurück
 - Windows 11, Auslieferung als **Installer**, C# mit .NET (WPF)
 
 ## Stand

@@ -16,6 +16,7 @@ public partial class TextDialog : Window
     {
         ArgumentNullException.ThrowIfNull(vorlage);
         InitializeComponent();
+        Bildschirmpassung.Dialog(this, MainWindow.Entwurf);
 
         var schriften = Fonts.SystemFontFamilies
             .Select(f => f.Source)

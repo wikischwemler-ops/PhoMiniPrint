@@ -39,6 +39,9 @@ public partial class MainWindow : Window
     /// <summary>Lässt die Verbindungszeit mitlaufen, bis der Drucker das erste Mal verbunden ist.</summary>
     private readonly System.Windows.Threading.DispatcherTimer _verbindungsuhr = new() { Interval = TimeSpan.FromMilliseconds(100) };
 
+    /// <summary>Größe, für die das Fenster gestaltet ist; daraus folgt der Maßstab auf jedem Bildschirm.</summary>
+    internal static readonly Entwurfsgroesse Entwurf = new(1180, 820);
+
     public MainWindow()
     {
         // Als Erstes verbinden: Der Bluetooth-Aufbau dauert 2–4 s und läuft parallel zum Aufbau des Fensters.
@@ -51,6 +54,7 @@ public partial class MainWindow : Window
         _drucker.Starten();
 
         InitializeComponent();
+        _ = new Bildschirmpassung(this, Entwurf);
         _verbindungsuhr.Tick += (_, _) => VerbindungszeitText.Text = Druckerstatus.VerbindungszeitText(Druckerstatus.SeitProgrammstart);
         _verbindungsuhr.Start();
         Title = $"PhoMiniPrint {Programmversion.Von(typeof(MainWindow).Assembly)}";
