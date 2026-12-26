@@ -59,6 +59,30 @@ Die Regler stehen unter **BILDKONVERTER**, sobald ein Bild ausgewählt ist, und 
 
 <img src="docs/bilder/bildkonverter.png" alt="Senkrechte Bandansicht mit gerastertem Demo-Porträt in voller Bandbreite und Karte Bildkonverter mit den Vorlagen Original, Freigestellt und Logo" width="720">
 
+## KI-Anbindung (MCP)
+
+Mit `phominiprint-mcp.exe` können KI-Assistenten wie Claude Etiketten entwerfen und drucken, über das [Model Context Protocol](https://modelcontextprotocol.io). Es ist eine einzelne Datei und braucht das installierte Programm nicht; Ränder, Kalibrierung und Druckdichte übernimmt sie aus dessen Einstellungen.
+
+Datei von den [Releases](https://github.com/wikischwemler-ops/PhoMiniPrint/releases) („MCP-Server“) laden, in einen Ordner deiner Wahl legen und einmal eintragen:
+
+```
+claude mcp add --scope user phominiprint -- "C:\Tools\phominiprint-mcp.exe"
+```
+
+Für Claude Desktop unter Einstellungen, Entwickler, Konfiguration bearbeiten:
+
+```json
+{ "mcpServers": { "phominiprint": { "command": "C:\\Tools\\phominiprint-mcp.exe" } } }
+```
+
+| Werkzeug | Aufgabe |
+|---|---|
+| `drucker_status` | Sucht den gekoppelten T02, fragt Akku und Papier ab |
+| `etikett_vorschau` | Zeigt ein Etikett aus Text, Bild oder beidem genau so, wie es gedruckt würde |
+| `etikett_drucken` | Druckt dasselbe Etikett, bis zu 10 Kopien |
+
+Den Drucker kann immer nur ein Programm benutzen: Zum Drucken über die KI bitte PhoMiniPrint schließen. Texte und Vorschaubilder gehen an den Anbieter der KI.
+
 ## Installer bauen
 
 Voraussetzungen: .NET 10 SDK und [Inno Setup 6](https://jrsoftware.org/isinfo.php).
