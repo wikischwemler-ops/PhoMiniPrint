@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:s="clr-namespace:PhoMiniPrint.App.Steuerelemente"
         Title="PhoMiniPrint" Height="820" Width="1180"
-        MinHeight="600" MinWidth="860"
-        WindowStartupLocation="CenterScreen"
+        MinHeight="480" MinWidth="860"
+        WindowStartupLocation="Manual"
         Icon="{StaticResource ProgrammIcon}"
         Background="{StaticResource Hintergrund}"
         Language="de-DE">

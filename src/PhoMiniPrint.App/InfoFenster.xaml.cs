@@ -20,6 +20,7 @@ public partial class InfoFenster : Window
     public InfoFenster(bool updateSuchen = false)
     {
         InitializeComponent();
+        Bildschirmpassung.Dialog(this, MainWindow.Entwurf);
         var assembly = typeof(InfoFenster).Assembly;
         var version = Programmversion.Von(assembly);
         _version = version;
