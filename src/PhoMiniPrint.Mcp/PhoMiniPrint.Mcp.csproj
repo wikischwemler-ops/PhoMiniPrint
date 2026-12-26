@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(WindowsTfm)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>PhoMiniPrint.Mcp</RootNamespace>
+    <AssemblyName>phominiprint-mcp</AssemblyName>
+    <!-- Eigene Versionsnummer: Der MCP-Server erscheint getrennt vom Programm. -->
+    <Version>1.0.0</Version>
+    <Description>PhoMiniPrint – MCP-Server für KI-Assistenten</Description>
+    <ApplicationIcon>..\PhoMiniPrint.App\PhoMiniPrint.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PhoMiniPrint.Core\PhoMiniPrint.Core.csproj" />
+    <ProjectReference Include="..\PhoMiniPrint.Printer\PhoMiniPrint.Printer.csproj" />
+  </ItemGroup>
+
+</Project>
