@@ -21,6 +21,12 @@ public sealed record Einstellungen
     /// <summary>COM-Port des zuletzt verwendeten Druckers: wird beim Start ohne Gerätesuche sofort probiert.</summary>
     public string? LetzterPort { get; init; }
 
+    /// <summary>„light“ (Standard), „dark“ oder „system“ (wie Windows).</summary>
+    public string? Modus { get; init; } = ThemePalettes.DefaultMode;
+
+    /// <summary>Kennung des Farbthemas.</summary>
+    public string? Farbthema { get; init; } = ThemePalettes.DefaultId;
+
     public static Einstellungen Standard { get; } = new();
 
     /// <summary>True, wenn alle Werte in gültigen Grenzen liegen.</summary>
@@ -42,8 +48,8 @@ public sealed class Einstellungsspeicher(string pfad)
 {
     private static readonly JsonSerializerOptions Optionen = new() { WriteIndented = true };
 
-    /// <summary>Standardpfad im Benutzerprofil.</summary>
-    public static string StandardPfad { get; } = Path.Combine(
+    /// <summary>Standardpfad im Benutzerprofil; anderer Ort über PHOMINIPRINT_EINSTELLUNGEN (zum Testen und für Bilder).</summary>
+    public static string StandardPfad { get; } = Environment.GetEnvironmentVariable("PHOMINIPRINT_EINSTELLUNGEN") is { Length: > 0 } anderer ? anderer : Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PhoMiniPrint", "einstellungen.json");
 
     public string Pfad { get; } = pfad;

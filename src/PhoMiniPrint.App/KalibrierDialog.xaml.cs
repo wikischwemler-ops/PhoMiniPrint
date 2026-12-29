@@ -26,6 +26,7 @@ public partial class KalibrierDialog : Window
     {
         ArgumentNullException.ThrowIfNull(bisher);
         InitializeComponent();
+        Farbwelt.TitelleisteSetzen(this);
         Bildschirmpassung.Dialog(this, MainWindow.Entwurf);
         _bisher = bisher;
         TestseiteKnopf.IsEnabled = druckenMoeglich;
@@ -54,7 +55,7 @@ public partial class KalibrierDialog : Window
         if (!okL || !okH)
         {
             ErgebnisText.Text = "Bitte beide Maße in mm eingeben, z. B. 79,5.";
-            ErgebnisText.Foreground = (Brush)FindResource("Fehler");
+            ErgebnisText.SetResourceReference(TextBlock.ForegroundProperty, "Fehler");
         }
         else
         {
@@ -63,7 +64,7 @@ public partial class KalibrierDialog : Window
             ErgebnisText.Text = neu is null
                 ? fehler
                 : $"Neue Faktoren: Länge × {neu.FaktorLaenge.ToString("0.0000", Deutsch)} · Höhe × {neu.FaktorHoehe.ToString("0.0000", Deutsch)}";
-            ErgebnisText.Foreground = neu is null ? (Brush)FindResource("Fehler") : (Brush)FindResource("Text");
+            ErgebnisText.SetResourceReference(TextBlock.ForegroundProperty, neu is null ? "Fehler" : "Text");
         }
 
         SpeichernKnopf.IsEnabled = _neu is not null;

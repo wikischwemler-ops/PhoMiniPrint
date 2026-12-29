@@ -4,10 +4,10 @@
         Title="Kalibrierung" Width="520" SizeToContent="Height"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Icon="{StaticResource ProgrammIcon}"
-        Background="{StaticResource Hintergrund}"
+        Background="{DynamicResource Hintergrund}"
         Language="de-DE">
     <StackPanel Margin="18">
-        <TextBlock FontSize="13" TextWrapping="Wrap" Foreground="{StaticResource TextGedimmt}"
+        <TextBlock FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource TextGedimmt}"
                    Text="Gleicht kleine Abweichungen von Druckkopf und Papiervorschub aus, damit Ausdrucke auf ±1 mm genau sind." />
 
         <Border Style="{StaticResource Karte}" Margin="0,14,0,10">
@@ -40,16 +40,16 @@
                     </Grid.RowDefinitions>
                     <TextBlock VerticalAlignment="Center" Text="Länge (entlang des Bandes, soll 80 mm)" />
                     <TextBox x:Name="LaengeFeld" Grid.Column="1" Text="80" ToolTip="Gemessene Länge des gedruckten Rechtecks" TextChanged="Feld_TextChanged" />
-                    <TextBlock Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextGedimmt}" Text="mm" />
+                    <TextBlock Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextGedimmt}" Text="mm" />
                     <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="Höhe (quer zum Band, soll 40 mm)" />
                     <TextBox x:Name="HoeheFeld" Grid.Row="2" Grid.Column="1" Text="40" ToolTip="Gemessene Höhe des gedruckten Rechtecks" TextChanged="Feld_TextChanged" />
-                    <TextBlock Grid.Row="2" Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextGedimmt}" Text="mm" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextGedimmt}" Text="mm" />
                 </Grid>
                 <TextBlock x:Name="ErgebnisText" Margin="0,12,0,0" TextWrapping="Wrap" />
             </StackPanel>
         </Border>
 
-        <TextBlock x:Name="AktuellText" Foreground="{StaticResource TextGedimmt}" FontSize="12" Margin="2,0,2,14" />
+        <TextBlock x:Name="AktuellText" Foreground="{DynamicResource TextGedimmt}" FontSize="12" Margin="2,0,2,14" />
 
         <DockPanel>
             <Button DockPanel.Dock="Left" Padding="14,6" Content="Zurücksetzen" ToolTip="Beide Faktoren auf 1,0 setzen" Click="Zuruecksetzen_Click" />

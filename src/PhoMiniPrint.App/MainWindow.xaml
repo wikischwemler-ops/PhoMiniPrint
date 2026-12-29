@@ -6,7 +6,7 @@
         MinHeight="480" MinWidth="860"
         WindowStartupLocation="Manual"
         Icon="{StaticResource ProgrammIcon}"
-        Background="{StaticResource Hintergrund}"
+        Background="{DynamicResource Hintergrund}"
         Language="de-DE">
     <Window.InputBindings>
         <KeyBinding Key="O" Modifiers="Control" Command="{x:Static s:Befehle.BildEinfuegen}" />
@@ -32,6 +32,9 @@
                 <MenuItem x:Name="MenueEinpassen" Header="Maximal _einpassen" Click="Einpassen_Click" />
                 <MenuItem x:Name="MenueEntfernen" Header="Element _entfernen" InputGestureText="Entf" Click="Entfernen_Click" />
             </MenuItem>
+            <MenuItem x:Name="MenueAnsicht" Header="_Ansicht" SubmenuOpened="MenueAnsicht_Geoeffnet">
+                <MenuItem Header="_Hell" />
+            </MenuItem>
             <MenuItem Header="Dru_cker">
                 <MenuItem x:Name="MenueDrucken" Header="_Drucken" InputGestureText="Strg+P" Click="Drucken_Click" />
                 <MenuItem Header="Drucker _suchen" Click="DruckerSuchen_Click" />
@@ -47,27 +50,27 @@
         </Menu>
 
         <!-- Statusleiste -->
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource Flaeche}" BorderBrush="{StaticResource Linie}" BorderThickness="0,1,0,0" Padding="12,5">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Linie}" BorderThickness="0,1,0,0" Padding="12,5">
             <DockPanel>
-                <TextBlock x:Name="HinweisText" DockPanel.Dock="Right" Foreground="{StaticResource TextGedimmt}"
+                <TextBlock x:Name="HinweisText" DockPanel.Dock="Right" Foreground="{DynamicResource TextGedimmt}"
                            Text="Ziehen: verschieben · Ecken: Größe · Pfeiltasten: 1 mm, mit Umschalt 1/8 mm" />
                 <StackPanel Orientation="Horizontal">
-                    <Ellipse x:Name="DruckerPunkt" Width="9" Height="9" Fill="{StaticResource TextGedimmt}" Margin="0,0,7,0" VerticalAlignment="Center" />
+                    <Ellipse x:Name="DruckerPunkt" Width="9" Height="9" Fill="{DynamicResource TextGedimmt}" Margin="0,0,7,0" VerticalAlignment="Center" />
                     <TextBlock x:Name="ZustandText" VerticalAlignment="Center" Text="Drucker wird gesucht …" />
 
                     <StackPanel x:Name="Statuswerte" Orientation="Horizontal" Visibility="Collapsed">
-                        <Rectangle Width="1" Height="14" Fill="{StaticResource Linie}" Margin="14,0" />
+                        <Rectangle Width="1" Height="14" Fill="{DynamicResource Linie}" Margin="14,0" />
                         <StackPanel Orientation="Horizontal" ToolTip="Akkustand des Druckers (geglättet, kurz nach dem Drucken wird nicht neu gemessen)">
                             <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xEBA7;" VerticalAlignment="Center" Margin="0,0,6,0" />
                             <s:Balken x:Name="AkkuBalken" VerticalAlignment="Center" />
                             <TextBlock x:Name="AkkuText" VerticalAlignment="Center" Margin="7,0,0,0" MinWidth="32" Text="–" />
                         </StackPanel>
-                        <Rectangle Width="1" Height="14" Fill="{StaticResource Linie}" Margin="14,0" />
+                        <Rectangle Width="1" Height="14" Fill="{DynamicResource Linie}" Margin="14,0" />
                         <StackPanel Orientation="Horizontal" ToolTip="Der T02 meldet nur „kein Papier“; ein offener Deckel erscheint genauso">
                             <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE7C3;" VerticalAlignment="Center" Margin="0,0,6,0" />
                             <TextBlock x:Name="PapierText" VerticalAlignment="Center" Text="–" />
                         </StackPanel>
-                        <Rectangle Width="1" Height="14" Fill="{StaticResource Linie}" Margin="14,0" />
+                        <Rectangle Width="1" Height="14" Fill="{DynamicResource Linie}" Margin="14,0" />
                         <StackPanel Orientation="Horizontal" ToolTip="Verbindungsqualität aus Antwortzeit und Ausfällen der letzten 10 Statusabfragen">
                             <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE702;" VerticalAlignment="Center" Margin="0,0,6,0" />
                             <s:Balken x:Name="QualitaetBalken" VerticalAlignment="Center" />
@@ -75,20 +78,20 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <Rectangle Width="1" Height="14" Fill="{StaticResource Linie}" Margin="14,0" />
+                    <Rectangle Width="1" Height="14" Fill="{DynamicResource Linie}" Margin="14,0" />
                     <StackPanel Orientation="Horizontal" ToolTip="Verbindungszeit: vom Start des Programms, bis der Drucker verbunden war. Läuft mit, solange noch keine Verbindung besteht.">
                         <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE916;" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <TextBlock VerticalAlignment="Center" Text="Verbindungszeit" Foreground="{StaticResource TextGedimmt}" Margin="0,0,6,0" />
+                        <TextBlock VerticalAlignment="Center" Text="Verbindungszeit" Foreground="{DynamicResource TextGedimmt}" Margin="0,0,6,0" />
                         <TextBlock x:Name="VerbindungszeitText" VerticalAlignment="Center" MinWidth="32" Text="–" />
                     </StackPanel>
 
-                    <TextBlock x:Name="StatusText" VerticalAlignment="Center" Margin="18,0,0,0" Foreground="{StaticResource TextGedimmt}" />
+                    <TextBlock x:Name="StatusText" VerticalAlignment="Center" Margin="18,0,0,0" Foreground="{DynamicResource TextGedimmt}" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <!-- Einstellungen rechts -->
-        <ScrollViewer DockPanel.Dock="Right" Width="310" VerticalScrollBarVisibility="Auto" Background="{StaticResource Hintergrund}">
+        <ScrollViewer DockPanel.Dock="Right" Width="310" VerticalScrollBarVisibility="Auto" Background="{DynamicResource Hintergrund}">
             <StackPanel Margin="0,12,12,12">
                 <Border Style="{StaticResource Karte}">
                     <StackPanel>
@@ -101,9 +104,9 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock VerticalAlignment="Center" Text="Länge" />
                             <TextBox x:Name="LaengeFeld" Grid.Column="1" Text="40" ToolTip="Länge des Etiketts entlang des Bandes" />
-                            <TextBlock Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextGedimmt}" Text="mm" />
+                            <TextBlock Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextGedimmt}" Text="mm" />
                         </Grid>
-                        <TextBlock Margin="0,6,0,10" FontSize="11" Foreground="{StaticResource TextGedimmt}" TextWrapping="Wrap"
+                        <TextBlock Margin="0,6,0,10" FontSize="11" Foreground="{DynamicResource TextGedimmt}" TextWrapping="Wrap"
                                    Text="Höhe: Band 50 mm, davon 48 mm bedruckbar" />
 
                         <TextBlock Margin="0,0,0,6" Text="Neue Bilder" />
@@ -113,7 +116,7 @@
                             <RadioButton x:Name="BilderEinpassen" GroupName="NeueBilder" Margin="3,0,0,0" Content="In Etikett" Checked="NeueBilder_Geaendert"
                                          ToolTip="Feste Etikettlänge: Das Bild wird in das eingestellte Etikett eingepasst" />
                         </UniformGrid>
-                        <CheckBox x:Name="HochkantFeld" Margin="0,0,0,10" Foreground="{StaticResource Text}" Content="Band hochkant anzeigen"
+                        <CheckBox x:Name="HochkantFeld" Margin="0,0,0,10" Foreground="{DynamicResource Text}" Content="Band hochkant anzeigen"
                                   Checked="Hochkant_Geaendert" Unchecked="Hochkant_Geaendert"
                                   ToolTip="Dreht nur die Ansicht, der Ausdruck bleibt gleich" />
 
@@ -156,7 +159,7 @@
                             <TextBox x:Name="BreiteFeld" ToolTip="Breite (Länge entlang des Bandes); die Höhe folgt dem Seitenverhältnis" />
                             <TextBlock Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Text="×" />
                             <TextBox x:Name="HoeheFeld" Grid.Column="2" ToolTip="Höhe quer zum Band; die Breite folgt dem Seitenverhältnis" />
-                            <TextBlock Grid.Column="3" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextGedimmt}" Text="mm" />
+                            <TextBlock Grid.Column="3" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextGedimmt}" Text="mm" />
                         </Grid>
                         <TextBlock Margin="0,10,0,6" Text="Drehen" />
                         <UniformGrid Columns="4">
@@ -191,7 +194,7 @@
                         </Grid>
                         <s:KleinRegler x:Name="ErkennungRegler" Titel="Hintergrund-Erkennung"
                                        ToolTip="0 = ganzes Bild drucken; höher = mehr wird als Hintergrund erkannt (vom Bildrand aus)" />
-                        <CheckBox x:Name="UmrissFeld" Margin="0,8,0,0" Foreground="{StaticResource Text}" Content="Umriss des Objekts als Linie"
+                        <CheckBox x:Name="UmrissFeld" Margin="0,8,0,0" Foreground="{DynamicResource Text}" Content="Umriss des Objekts als Linie"
                                   ToolTip="Zeichnet eine Linie um das freigestellte Objekt"
                                   Checked="BildWandlung_Geaendert" Unchecked="BildWandlung_Geaendert" />
 
@@ -231,32 +234,32 @@
                         <TextBlock Style="{StaticResource Ueberschrift}" Text="DRUCK" />
                         <s:ProzentRegler x:Name="StaerkeRegler" Titel="Stärke für Schwarz" Art="Schwarz" Wert="50"
                                          ToolTip="Bis zu welcher Helligkeit Text schwarz gedruckt wird; Bilder haben eigene Regler im Bildkonverter" />
-                        <Rectangle Height="1" Fill="{StaticResource Linie}" Margin="0,12" />
+                        <Rectangle Height="1" Fill="{DynamicResource Linie}" Margin="0,12" />
                         <s:ProzentRegler x:Name="DichteRegler" Titel="Druckdichte" Art="Dichte" Wert="50"
                                          ToolTip="Wie dunkel der Drucker druckt (4 Stufen)" />
                     </StackPanel>
                 </Border>
 
-                <TextBlock x:Name="FehlerText" Foreground="{StaticResource Fehler}" TextWrapping="Wrap" Margin="2,0,2,8" Visibility="Collapsed" />
+                <TextBlock x:Name="FehlerText" Foreground="{DynamicResource Fehler}" TextWrapping="Wrap" Margin="2,0,2,8" Visibility="Collapsed" />
 
                 <Button x:Name="DruckenKnopf" Style="{StaticResource KnopfHaupt}" Click="Drucken_Click" IsEnabled="False"
                         ToolTip="Etikett drucken (Strg+P)" ToolTipService.ShowOnDisabled="True">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE749;" FontSize="17" Foreground="White" VerticalAlignment="Center" Margin="0,0,10,0" />
-                        <TextBlock Text="Drucken" Foreground="White" />
+                        <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE749;" FontSize="17" Foreground="{DynamicResource AufAkzent}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock Text="Drucken" Foreground="{DynamicResource AufAkzent}" />
                     </StackPanel>
                 </Button>
             </StackPanel>
         </ScrollViewer>
 
         <!-- Bandansicht in der Mitte -->
-        <Border Margin="12" CornerRadius="10" Background="{StaticResource Flaeche}" BorderBrush="{StaticResource Linie}" BorderThickness="1"
+        <Border Margin="12" CornerRadius="10" Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Linie}" BorderThickness="1"
                 AllowDrop="True" Drop="Datei_Drop" DragOver="Datei_DragOver">
             <Grid>
                 <s:Bandansicht x:Name="Ansicht" Margin="8" />
 
                 <!-- Startansicht und Druckanimation -->
-                <Grid x:Name="Illustration" Background="{StaticResource Flaeche}">
+                <Grid x:Name="Illustration" Background="{DynamicResource Flaeche}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" MaxHeight="520" />
                         <RowDefinition Height="Auto" />
@@ -264,7 +267,7 @@
                     <s:DruckerAnimation x:Name="Animation" Margin="30,10,30,0" MaxWidth="900" VerticalAlignment="Bottom" />
                     <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,0,0,28">
                         <TextBlock x:Name="IllustrationTitel" HorizontalAlignment="Center" FontSize="20" FontWeight="SemiBold" Text="Bild oder Text einfügen" />
-                        <TextBlock x:Name="IllustrationText" HorizontalAlignment="Center" Margin="0,6,0,14" Foreground="{StaticResource TextGedimmt}"
+                        <TextBlock x:Name="IllustrationText" HorizontalAlignment="Center" Margin="0,6,0,14" Foreground="{DynamicResource TextGedimmt}"
                                    Text="PNG oder JPG hierher ziehen, ein Bild öffnen oder einen Text mit Symbolen schreiben" />
                         <StackPanel x:Name="StartKnoepfe" Orientation="Horizontal" HorizontalAlignment="Center">
                             <Button Padding="18,7" Click="BildEinfuegen_Click" ToolTip="Bild vom Computer einfügen (Strg+O); Bilder lassen sich auch hierher ziehen">

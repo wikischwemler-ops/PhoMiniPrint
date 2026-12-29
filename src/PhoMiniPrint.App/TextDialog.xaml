@@ -4,7 +4,7 @@
         Title="Text einfügen" Width="620" SizeToContent="Height"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Icon="{StaticResource ProgrammIcon}"
-        Background="{StaticResource Hintergrund}"
+        Background="{DynamicResource Hintergrund}"
         Language="de-DE">
     <StackPanel Margin="16">
         <!-- Schrift -->
@@ -47,10 +47,10 @@
                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
                  FontSize="22" TextChanged="Einstellung_Geaendert" />
         <DockPanel Margin="2,6,2,0">
-            <TextBlock x:Name="HoeheText" DockPanel.Dock="Right" Foreground="{StaticResource TextGedimmt}" FontSize="11" />
-            <TextBlock Foreground="{StaticResource TextGedimmt}" FontSize="11" Text="Neue Zeile mit der Eingabetaste" />
+            <TextBlock x:Name="HoeheText" DockPanel.Dock="Right" Foreground="{DynamicResource TextGedimmt}" FontSize="11" />
+            <TextBlock Foreground="{DynamicResource TextGedimmt}" FontSize="11" Text="Neue Zeile mit der Eingabetaste" />
         </DockPanel>
-        <TextBlock x:Name="WarnText" Margin="2,6,2,0" Foreground="{StaticResource Fehler}" TextWrapping="Wrap" Visibility="Collapsed" />
+        <TextBlock x:Name="WarnText" Margin="2,6,2,0" Foreground="{DynamicResource Fehler}" TextWrapping="Wrap" Visibility="Collapsed" />
 
         <!-- Symbole -->
         <TextBlock Style="{StaticResource Ueberschrift}" Margin="0,14,0,6" Text="SYMBOLE – Klick fügt an der Schreibmarke ein" />

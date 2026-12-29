@@ -24,6 +24,7 @@
 - **Verbindet sich von selbst** beim Start und sobald der Drucker eingeschaltet wird; die **Verbindungszeit** ab Programmstart steht immer in der Statusleiste
 - Verbindung über **Bluetooth**, Oberfläche komplett auf **Deutsch**
 - **Jede Bildschirmgröße**: Das Fenster öffnet auf jedem Bildschirm (13 bis 27 Zoll) vollständig sichtbar, der Inhalt wächst und schrumpft im Verhältnis mit; nach einem Bildschirmwechsel kommt das Fenster von selbst zurück
+- **Hell oder dunkel**: Menü **Ansicht** mit Hell (Standard), Dunkel oder wie Windows und sechs Farbthemen (Graphit, Messgerät, Stahlblau, Windows 11, Monochrom, Petrol); die Wahl wird gespeichert
 - Windows 11, Auslieferung als **Installer**, C# mit .NET (WPF)
 
 ## Stand
@@ -104,7 +105,7 @@ Ergebnis: `artefakte/PhoMiniPrint-Setup-<Version>.exe`, mit eingebauter .NET-Lau
 
 Unter **Hilfe → Nach Updates suchen …** (oder im Info-Fenster) fragt PhoMiniPrint auf Knopfdruck das neueste [GitHub-Release](https://github.com/wikischwemler-ops/PhoMiniPrint/releases) ab – nie im Hintergrund, ohne Konto und ohne persönliche Daten. Dafür dient die Weiterleitung von `releases/latest` auf das Release-Tag, nicht die GitHub-API (die erlaubt ohne Anmeldung nur 60 Anfragen pro Stunde). Ist eine neuere Version da, lädt **Herunterladen und installieren** die `SHA256SUMS.txt` des Releases und den darin genannten Installer nach `%TEMP%`, prüft die Prüfsumme und startet den Setup-Assistenten, durch den man selbst klickt; PhoMiniPrint beendet sich dabei. Fehlt die Prüfsumme oder stimmt sie nicht, wird nichts installiert.
 
-<img src="docs/bilder/update-pruefung.png" alt="Update-Bereich im Info-Fenster: Version 1.0.0 ist verfügbar, Knopf Herunterladen und installieren" width="480">
+<img src="docs/bilder/update-pruefung.png" alt="Update-Bereich im Info-Fenster: Version 1.0.9 ist verfügbar, Knopf Herunterladen und installieren" width="480">
 
 ## Hintergrund
 

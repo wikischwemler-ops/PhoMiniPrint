@@ -20,13 +20,17 @@ public sealed class Bandansicht : FrameworkElement
 
     private static readonly Brush PapierPinsel = Gefroren(new SolidColorBrush(Colors.White));
     private static readonly Brush StreifenPinsel = Schraffur();
-    private static readonly Brush AkzentPinsel = Gefroren(new SolidColorBrush(Color.FromRgb(0xF2, 0x6B, 0x1D)));
-    private static readonly Brush LinealPinsel = Gefroren(new SolidColorBrush(Color.FromRgb(0x9A, 0xA3, 0xAF)));
     private static readonly Brush SchattenPinsel = Gefroren(new SolidColorBrush(Color.FromArgb(0x70, 0, 0, 0)));
-    private static readonly Pen RandStift = Gefroren(new Pen(AkzentPinsel, 1) { DashStyle = new DashStyle([4, 3], 0) });
-    private static readonly Pen AuswahlStift = Gefroren(new Pen(AkzentPinsel, 1.5));
-    private static readonly Pen UmrissStift = Gefroren(new Pen(LinealPinsel, 1) { DashStyle = DashStyles.Dot });
-    private static readonly Pen LinealStift = Gefroren(new Pen(LinealPinsel, 1));
+
+    // Farben des Farbthemas: FarbenHolen() füllt sie vor dem Zeichnen
+    private Brush _akzentPinsel = Brushes.Black;
+    private Brush _aufAkzentPinsel = Brushes.White;
+    private Brush _linealPinsel = Brushes.Black;
+    private Pen _papierStift = new();
+    private Pen _randStift = new();
+    private Pen _auswahlStift = new();
+    private Pen _umrissStift = new();
+    private Pen _linealStift = new();
 
     private Etikett? _etikett;
     private BitmapSource? _vorschau;
@@ -46,6 +50,25 @@ public sealed class Bandansicht : FrameworkElement
         ClipToBounds = true;
         RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.NearestNeighbor);
         SnapsToDevicePixels = true;
+        Farbwelt.Geaendert += (_, _) => InvalidateVisual();
+    }
+
+    private void FarbenHolen()
+    {
+        var akzent = (Brush)FindResource("Akzent");
+        _aufAkzentPinsel = (Brush)FindResource("AufAkzent");
+        _linealPinsel = (Brush)FindResource("TextGedimmt");
+        if (ReferenceEquals(akzent, _akzentPinsel))
+        {
+            return;
+        }
+
+        _akzentPinsel = akzent;
+        _papierStift = Gefroren(new Pen((Brush)FindResource("Linie"), 1));
+        _randStift = Gefroren(new Pen(akzent, 1) { DashStyle = new DashStyle([4, 3], 0) });
+        _auswahlStift = Gefroren(new Pen(akzent, 1.5));
+        _umrissStift = Gefroren(new Pen(_linealPinsel, 1) { DashStyle = DashStyles.Dot });
+        _linealStift = Gefroren(new Pen(_linealPinsel, 1));
     }
 
     private enum Ziehen
@@ -176,6 +199,7 @@ public sealed class Bandansicht : FrameworkElement
     {
         ArgumentNullException.ThrowIfNull(drawingContext);
         var dc = drawingContext;
+        FarbenHolen();
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
         if (_etikett is not { Laenge: > 0 } etikett)
         {
@@ -192,7 +216,7 @@ public sealed class Bandansicht : FrameworkElement
         var schatten = band;
         schatten.Offset(3, 4);
         dc.DrawRectangle(SchattenPinsel, null, schatten);
-        dc.DrawRectangle(PapierPinsel, null, band);
+        dc.DrawRectangle(PapierPinsel, _papierStift, band);
 
         // Nicht bedruckbare Streifen oben und unten.
         dc.DrawRectangle(StreifenPinsel, null, AufBildschirm(0, 0, etikett.Laenge, Etikett.UnbedruckbarMm));
@@ -207,7 +231,7 @@ public sealed class Bandansicht : FrameworkElement
         var (bx, by, bb, bh) = etikett.Druckbereich;
         if (bb > 0 && bh > 0)
         {
-            dc.DrawRectangle(null, RandStift, Ausrichten(AufBildschirm(bx, by, bb, bh)));
+            dc.DrawRectangle(null, _randStift, Ausrichten(AufBildschirm(bx, by, bb, bh)));
         }
 
         // Umrisse aller Elemente (leicht), damit auch helle Bilder auffindbar sind.
@@ -215,7 +239,7 @@ public sealed class Bandansicht : FrameworkElement
         {
             if (!ReferenceEquals(element, _auswahl))
             {
-                dc.DrawRectangle(null, UmrissStift, Ausrichten(AufBildschirm(element.X, element.Y, element.Breite, element.Hoehe)));
+                dc.DrawRectangle(null, _umrissStift, Ausrichten(AufBildschirm(element.X, element.Y, element.Breite, element.Hoehe)));
             }
         }
 
@@ -240,10 +264,10 @@ public sealed class Bandansicht : FrameworkElement
     private void AuswahlZeichnen(DrawingContext dc, Element e)
     {
         var r = Ausrichten(AufBildschirm(e.X, e.Y, e.Breite, e.Hoehe));
-        dc.DrawRectangle(null, AuswahlStift, r);
+        dc.DrawRectangle(null, _auswahlStift, r);
         foreach (var punkt in new[] { r.TopLeft, r.TopRight, r.BottomLeft, r.BottomRight })
         {
-            dc.DrawEllipse(Brushes.White, AuswahlStift, punkt, AnfasserRadius, AnfasserRadius);
+            dc.DrawEllipse(Brushes.White, _auswahlStift, punkt, AnfasserRadius, AnfasserRadius);
         }
     }
 
@@ -252,14 +276,14 @@ public sealed class Bandansicht : FrameworkElement
     {
         var r = AlsGezeigt(Ausrichten(AufBildschirm(e.X, e.Y, e.Breite, e.Hoehe)));
         var (waagerecht, senkrecht) = _hochkant ? (e.Hoehe, e.Breite) : (e.Breite, e.Hoehe);
-        var text = Text($"{waagerecht:0.0} × {senkrecht:0.0} mm", 11, Brushes.White);
+        var text = Text($"{waagerecht:0.0} × {senkrecht:0.0} mm", 11, _aufAkzentPinsel);
         var hinter = new Rect(r.Left, r.Top - text.Height - 8, text.Width + 10, text.Height + 4);
         if (hinter.Top < 0)
         {
             hinter.Y = r.Bottom + 4;
         }
 
-        dc.DrawRoundedRectangle(AkzentPinsel, null, hinter, 3, 3);
+        dc.DrawRoundedRectangle(_akzentPinsel, null, hinter, 3, 3);
         dc.DrawText(text, new Point(hinter.Left + 5, hinter.Top + 2));
     }
 
@@ -274,10 +298,10 @@ public sealed class Bandansicht : FrameworkElement
             var lang = mm % beschriftung == 0 ? 8 : mm % 5 == 0 ? 5 : 3;
             // Hochkant steht das Längenlineal links: das ist bei liegendem Band die Unterkante.
             var (y0, richtung) = _hochkant ? (band.Bottom + 3, 1) : (band.Top - 3, -1);
-            dc.DrawLine(LinealStift, new Point(x, y0 + (richtung * lang)), new Point(x, y0));
+            dc.DrawLine(_linealStift, new Point(x, y0 + (richtung * lang)), new Point(x, y0));
             if (mm % beschriftung == 0)
             {
-                var t = Text(mm.ToString(CultureInfo.CurrentCulture), 10, LinealPinsel);
+                var t = Text(mm.ToString(CultureInfo.CurrentCulture), 10, _linealPinsel);
                 var abstand = 11 + ((_hochkant ? t.Width : t.Height) / 2);
                 TextMittig(dc, t, new Point(x, y0 + (richtung * abstand)));
             }
@@ -287,16 +311,16 @@ public sealed class Bandansicht : FrameworkElement
         {
             var y = Math.Round(band.Top + (mm * s)) + 0.5;
             var lang = mm % beschriftung == 0 ? 8 : mm % 5 == 0 ? 5 : 3;
-            dc.DrawLine(LinealStift, new Point(band.Left - 3 - lang, y), new Point(band.Left - 3, y));
+            dc.DrawLine(_linealStift, new Point(band.Left - 3 - lang, y), new Point(band.Left - 3, y));
             if (mm % beschriftung == 0)
             {
                 // Hochkant von links nach rechts zählen.
-                var t = Text((_hochkant ? Etikett.BandhoeheMm - mm : mm).ToString(CultureInfo.CurrentCulture), 10, LinealPinsel);
+                var t = Text((_hochkant ? Etikett.BandhoeheMm - mm : mm).ToString(CultureInfo.CurrentCulture), 10, _linealPinsel);
                 TextMittig(dc, t, new Point(band.Left - 14 - ((_hochkant ? t.Height : t.Width) / 2), y));
             }
         }
 
-        var einheit = Text("mm", 10, LinealPinsel);
+        var einheit = Text("mm", 10, _linealPinsel);
         TextMittig(dc, einheit, new Point(band.Left - 14 - (einheit.Width / 2), _hochkant ? band.Bottom + 14 + (einheit.Width / 2) : band.Top - 14 - (einheit.Height / 2)));
     }
 

@@ -89,7 +89,7 @@ public partial class ProzentRegler : UserControl
         for (var i = 0; i < stufen.Length; i++)
         {
             var istAktiv = i + 1 == aktiv;
-            stufen[i].Background = istAktiv ? (Brush)FindResource("Akzent") : (Brush)FindResource("FlaecheHell");
+            stufen[i].SetResourceReference(BackgroundProperty, istAktiv ? "Akzent" : "FlaecheHell");
             ((TextBlock)stufen[i].Child).FontWeight = istAktiv ? FontWeights.Bold : FontWeights.Normal;
         }
     }
