@@ -16,4 +16,4 @@ Windows program that prints pictures and text in exact size on the Phomemo T02 m
 
 Download the installer from the [latest release](https://github.com/wikischwemler-ops/PhoMiniPrint/releases/latest) and run it (Windows 11).
 
-Picture converter, MCP, building and all documents: [manual (German)](docs/handbuch.md).
+Picture converter, MCP, building and all documents: [manual](docs/manual.md).
