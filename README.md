@@ -1,19 +1,19 @@
 # PhoMiniPrint
 
-Windows-Programm, das Bilder und Text in exakter Größe auf dem Mini-Thermodrucker Phomemo T02 druckt. Es verbindet sich über Bluetooth von selbst, rastert Fotos passend für den Schwarz-Weiß-Druck und zeigt das Ergebnis vorher im Band an.
+Windows program that prints pictures and text in exact size on the Phomemo T02 mini thermal printer. It connects over Bluetooth by itself, dithers photos for black-and-white printing and shows the result on the tape before you print.
 
-![PhoMiniPrint: Bildkonverter mit Bandansicht](docs/bilder/bildkonverter.png)
+![PhoMiniPrint: picture converter with tape preview](docs/bilder/bildkonverter.png)
 
-## Kurz gesagt
+## Key points
 
-- Druck auf ±1 mm genau, Kalibrierung mit Testseite
-- Bilder drehen, einpassen, Ränder einstellen, Hintergrund freistellen
-- Text mit Symbolen
-- Verbindet sich, sobald der Drucker eingeschaltet wird
-- MCP-Server, damit KI-Assistenten Etiketten entwerfen und drucken können
+- Prints to within ±1 mm, calibrated with a test page
+- Rotate and fit pictures, set margins, remove the background
+- Text with symbols
+- Connects as soon as the printer is switched on
+- MCP server, so AI assistants can design and print labels
 
-## Installation
+## Install
 
-Installer aus dem [neuesten Release](https://github.com/wikischwemler-ops/PhoMiniPrint/releases/latest) laden und starten (Windows 11).
+Download the installer from the [latest release](https://github.com/wikischwemler-ops/PhoMiniPrint/releases/latest) and run it (Windows 11).
 
-Bildkonverter, MCP, Bauen und alle Dokumente: [Handbuch](docs/handbuch.md).
+Picture converter, MCP, building and all documents: [manual (German)](docs/handbuch.md).
