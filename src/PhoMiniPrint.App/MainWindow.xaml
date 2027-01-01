@@ -32,9 +32,7 @@
                 <MenuItem x:Name="MenueEinpassen" Header="Maximal _einpassen" Click="Einpassen_Click" />
                 <MenuItem x:Name="MenueEntfernen" Header="Element _entfernen" InputGestureText="Entf" Click="Entfernen_Click" />
             </MenuItem>
-            <MenuItem x:Name="MenueAnsicht" Header="_Ansicht" SubmenuOpened="MenueAnsicht_Geoeffnet">
-                <MenuItem Header="_Hell" />
-            </MenuItem>
+            <MenuItem x:Name="MenueDesign" Header="De_sign" />
             <MenuItem Header="Dru_cker">
                 <MenuItem x:Name="MenueDrucken" Header="_Drucken" InputGestureText="Strg+P" Click="Drucken_Click" />
                 <MenuItem Header="Drucker _suchen" Click="DruckerSuchen_Click" />

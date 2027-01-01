@@ -114,6 +114,10 @@
                     <Setter Property="Foreground" Value="{DynamicResource Text}" />
                     <Setter Property="Padding" Value="8,4" />
                 </Trigger>
+                <Trigger Property="Role" Value="TopLevelItem">
+                    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+                    <Setter Property="Padding" Value="8,4" />
+                </Trigger>
             </Style.Triggers>
         </Style>
         </ResourceDictionary>

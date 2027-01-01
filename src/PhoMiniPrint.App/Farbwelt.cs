@@ -20,7 +20,7 @@ internal static class Farbwelt
 
     public static string Farbthema { get; private set; } = ThemePalettes.DefaultId;
 
-    private static bool IstDunkel => Modus == ThemePalettes.DarkMode || (Modus == ThemePalettes.SystemMode && WindowsIstDunkel());
+    public static bool IstDunkel => Modus == ThemePalettes.DarkMode || (Modus == ThemePalettes.SystemMode && WindowsIstDunkel());
 
     /// <summary>Die Farben haben gewechselt: selbst gezeichnete Teile müssen neu zeichnen.</summary>
     public static event EventHandler? Geaendert;
