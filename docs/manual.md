@@ -26,7 +26,7 @@ Full manual. Short version: [README.md](../README.md)
 - **Connects by itself** at the start and as soon as the printer is switched on; the **connection time** since program start is always in the status bar
 - Connection over **Bluetooth**, interface entirely in **German**
 - **Every screen size**: the window opens fully visible on every screen (13 to 27 inches), the content grows and shrinks in proportion; after a change of screen the window comes back by itself
-- **Light or dark**: menu **Ansicht** (view) with light (default), dark or like Windows and six colour themes (Graphite, Instrument, Steel blue, Windows 11, Monochrome, Petrol); the choice is saved
+- **Light or dark**: menu **Ansicht** (view) with light (default), dark or like Windows and seventeen colour themes (Graphite, Instrument, Steel blue, Windows 11, Monochrome, Petrol, Arctic, One Dark Pro, Harbor, Islands, Flow, Mint, Blue, Gold, Coral, Plum, Nova; in Flow windows fade in softly); the choice is saved
 - Windows 11, delivered as an **installer**, C# with .NET (WPF)
 
 ## Status

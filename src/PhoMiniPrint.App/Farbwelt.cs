@@ -36,6 +36,7 @@ internal static class Farbwelt
         }
 
         _folgtWindows = true;
+        Motion.Attach(() => Farbthema);
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {
             if (e.Category == UserPreferenceCategory.General && Modus == ThemePalettes.SystemMode)
@@ -52,7 +53,14 @@ internal static class Farbwelt
         "stahlblau" => "Stahlblau",
         "windows11" => "Windows 11",
         "monochrom" => "Monochrom",
-        _ => "Petrol",
+        "petrol" => "Petrol",
+        "arctic" => "Arktis",
+        "harbor" => "Hafen",
+        "mint" => "Minze",
+        "blue" => "Blau",
+        "coral" => "Koralle",
+        "plum" => "Pflaume",
+        _ => ThemePalettes.Get(id).Name,
     };
 
     /// <summary>Titelleiste passend zu Hell oder Dunkel; ältere Windows-Versionen lassen sie, wie sie ist.</summary>
