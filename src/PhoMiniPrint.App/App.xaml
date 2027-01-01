@@ -8,35 +8,34 @@
             <!-- Programm-Icon: einzige Quelle, auch für PhoMiniPrint.ico (tools/icon_erzeugen.ps1) -->
             <ResourceDictionary Source="Ressourcen/ProgrammIcon.xaml" />
         </ResourceDictionary.MergedDictionaries>
-        <!-- Farben (wie docs/bilder/drucker.svg) -->
-        <Color x:Key="AkzentFarbe">#F26B1D</Color>
-        <SolidColorBrush x:Key="Akzent" Color="{StaticResource AkzentFarbe}" />
-        <SolidColorBrush x:Key="AkzentHell" Color="#FF8A45" />
-        <SolidColorBrush x:Key="Hintergrund" Color="#14171C" />
-        <SolidColorBrush x:Key="Flaeche" Color="#1D2229" />
-        <SolidColorBrush x:Key="FlaecheHell" Color="#262C34" />
-        <SolidColorBrush x:Key="Linie" Color="#363E49" />
-        <SolidColorBrush x:Key="Text" Color="#E8EAED" />
-        <SolidColorBrush x:Key="TextGedimmt" Color="#9AA3AF" />
-        <SolidColorBrush x:Key="Fehler" Color="#FF6B6B" />
-        <SolidColorBrush x:Key="Erfolg" Color="#3ECF8E" />
-
+        <!-- Farben: Petrol, hell. Farbwelt.Anwenden ersetzt sie beim Start und beim Umschalten. -->
+        <SolidColorBrush x:Key="Akzent" Color="#007A71" />
+        <SolidColorBrush x:Key="AufAkzent" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="Hintergrund" Color="#F0F4F4" />
+        <SolidColorBrush x:Key="Flaeche" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="FlaecheHell" Color="#E8EAEA" />
+        <SolidColorBrush x:Key="Linie" Color="#C1D2D3" />
+        <SolidColorBrush x:Key="Text" Color="#111A1A" />
+        <SolidColorBrush x:Key="TextGedimmt" Color="#365456" />
+        <SolidColorBrush x:Key="Fehler" Color="#B3261E" />
+        <SolidColorBrush x:Key="Erfolg" Color="#1B6E3C" />
+        <SolidColorBrush x:Key="Warnung" Color="#805500" />
 
         <!-- Grundstile -->
         <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
         </Style>
 
         <Style x:Key="Ueberschrift" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource TextGedimmt}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextGedimmt}" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="0,0,0,8" />
         </Style>
 
         <Style x:Key="Karte" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource Flaeche}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Linie}" />
+            <Setter Property="Background" Value="{DynamicResource Flaeche}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Linie}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="14,12" />
@@ -44,20 +43,20 @@
         </Style>
 
         <Style TargetType="TextBox">
-            <Setter Property="Background" Value="{StaticResource FlaecheHell}" />
-            <Setter Property="Foreground" Value="{StaticResource Text}" />
-            <Setter Property="CaretBrush" Value="{StaticResource Text}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Linie}" />
-            <Setter Property="SelectionBrush" Value="{StaticResource Akzent}" />
+            <Setter Property="Background" Value="{DynamicResource FlaecheHell}" />
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource Text}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Linie}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource Akzent}" />
             <Setter Property="Padding" Value="4,3" />
             <Setter Property="HorizontalContentAlignment" Value="Right" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
 
         <Style x:Key="Knopf" TargetType="ButtonBase">
-            <Setter Property="Foreground" Value="{StaticResource Text}" />
-            <Setter Property="Background" Value="{StaticResource FlaecheHell}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Linie}" />
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
+            <Setter Property="Background" Value="{DynamicResource FlaecheHell}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Linie}" />
             <Setter Property="Padding" Value="10,5" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -65,15 +64,23 @@
                     <ControlTemplate TargetType="ButtonBase">
                         <Border x:Name="Rahmen" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <ContentPresenter.Resources>
+                                    <!-- Beschriftung in der Schriftfarbe des Knopfs statt im Grundstil für TextBlock -->
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}" />
+                                    </Style>
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Rahmen" Property="BorderBrush" Value="{StaticResource Akzent}" />
+                                <Setter TargetName="Rahmen" Property="BorderBrush" Value="{DynamicResource Akzent}" />
                             </Trigger>
                             <Trigger Property="ToggleButton.IsChecked" Value="True">
-                                <Setter TargetName="Rahmen" Property="Background" Value="{StaticResource Akzent}" />
-                                <Setter TargetName="Rahmen" Property="BorderBrush" Value="{StaticResource Akzent}" />
+                                <Setter TargetName="Rahmen" Property="Background" Value="{DynamicResource Akzent}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AufAkzent}" />
+                                <Setter TargetName="Rahmen" Property="BorderBrush" Value="{DynamicResource Akzent}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.4" />
@@ -87,24 +94,24 @@
         <Style TargetType="RadioButton" BasedOn="{StaticResource Knopf}" />
 
         <Style x:Key="KnopfHaupt" TargetType="Button" BasedOn="{StaticResource Knopf}">
-            <Setter Property="Background" Value="{StaticResource Akzent}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Akzent}" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{DynamicResource Akzent}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Akzent}" />
+            <Setter Property="Foreground" Value="{DynamicResource AufAkzent}" />
             <Setter Property="FontSize" Value="16" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Padding" Value="10,10" />
         </Style>
 
-        <!-- Menü: Leiste dunkel, aufklappende Einträge im Windows-Stil -->
+        <!-- Menü: Leiste im Farbthema, aufklappende Einträge im Windows-Stil -->
         <Style TargetType="Menu">
-            <Setter Property="Background" Value="{StaticResource Flaeche}" />
+            <Setter Property="Background" Value="{DynamicResource Flaeche}" />
             <Setter Property="Padding" Value="4,2" />
         </Style>
         <Style TargetType="MenuItem">
             <Setter Property="Foreground" Value="Black" />
             <Style.Triggers>
                 <Trigger Property="Role" Value="TopLevelHeader">
-                    <Setter Property="Foreground" Value="{StaticResource Text}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Text}" />
                     <Setter Property="Padding" Value="8,4" />
                 </Trigger>
             </Style.Triggers>

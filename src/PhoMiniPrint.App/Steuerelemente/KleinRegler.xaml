@@ -8,7 +8,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RepeatButton">
-                        <Border Height="5" CornerRadius="2.5,0,0,2.5" Background="{StaticResource Akzent}" />
+                        <Border Height="5" CornerRadius="2.5,0,0,2.5" Background="{DynamicResource Akzent}" />
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -19,7 +19,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RepeatButton">
-                        <Border Height="5" CornerRadius="0,2.5,2.5,0" Background="#3A414C" />
+                        <Border Height="5" CornerRadius="0,2.5,2.5,0" Background="{DynamicResource Linie}" />
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -28,10 +28,10 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Thumb">
-                        <Ellipse x:Name="Knopf" Width="15" Height="15" Fill="White" Stroke="{StaticResource Akzent}" StrokeThickness="3" />
+                        <Ellipse x:Name="Knopf" Width="15" Height="15" Fill="White" Stroke="{DynamicResource Akzent}" StrokeThickness="3" />
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsDragging" Value="True">
-                                <Setter TargetName="Knopf" Property="Fill" Value="#FFE3D3" />
+                                <Setter TargetName="Knopf" Property="Fill" Value="{DynamicResource FlaecheHell}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -57,8 +57,8 @@
 
     <StackPanel Margin="0,4,0,0">
         <Grid>
-            <TextBlock x:Name="TitelText" Foreground="{StaticResource TextGedimmt}" />
-            <TextBlock x:Name="ZahlText" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{StaticResource AkzentHell}" Text="50 %" />
+            <TextBlock x:Name="TitelText" Foreground="{DynamicResource TextGedimmt}" />
+            <TextBlock x:Name="ZahlText" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource Akzent}" Text="50 %" />
         </Grid>
         <Slider x:Name="Regler" Template="{StaticResource ReglerVorlage}" Minimum="0" Maximum="100"
                 IsSnapToTickEnabled="True" TickFrequency="1" SmallChange="1" LargeChange="5"

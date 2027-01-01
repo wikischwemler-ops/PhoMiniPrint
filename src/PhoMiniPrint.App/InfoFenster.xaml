@@ -4,15 +4,15 @@
         Title="Über PhoMiniPrint" Width="520" SizeToContent="Height"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Icon="{StaticResource ProgrammIcon}"
-        Background="{StaticResource Hintergrund}"
+        Background="{DynamicResource Hintergrund}"
         Language="de-DE">
     <StackPanel Margin="22">
         <DockPanel>
             <Image Source="{StaticResource ProgrammIcon}" Width="88" Height="88" Margin="0,0,18,0" VerticalAlignment="Top" />
             <StackPanel VerticalAlignment="Center">
                 <TextBlock FontSize="26" FontWeight="Bold" Text="PhoMiniPrint" />
-                <TextBlock x:Name="VersionText" FontSize="15" Foreground="{StaticResource Akzent}" FontWeight="SemiBold" Margin="0,2,0,0" />
-                <TextBlock Foreground="{StaticResource TextGedimmt}" Margin="0,6,0,0" TextWrapping="Wrap"
+                <TextBlock x:Name="VersionText" FontSize="15" Foreground="{DynamicResource Akzent}" FontWeight="SemiBold" Margin="0,2,0,0" />
+                <TextBlock Foreground="{DynamicResource TextGedimmt}" Margin="0,6,0,0" TextWrapping="Wrap"
                            Text="Bilder und Text in exakter Größe auf dem Phomemo T02 drucken." />
             </StackPanel>
         </DockPanel>
@@ -30,16 +30,16 @@
                     <RowDefinition />
                     <RowDefinition />
                 </Grid.RowDefinitions>
-                <TextBlock Foreground="{StaticResource TextGedimmt}" Text="Version" />
+                <TextBlock Foreground="{DynamicResource TextGedimmt}" Text="Version" />
                 <TextBlock x:Name="VersionWert" Grid.Column="2" />
-                <TextBlock Grid.Row="1" Foreground="{StaticResource TextGedimmt}" Margin="0,4,0,0" Text="Erstellt am" />
+                <TextBlock Grid.Row="1" Foreground="{DynamicResource TextGedimmt}" Margin="0,4,0,0" Text="Erstellt am" />
                 <TextBlock x:Name="DatumWert" Grid.Row="1" Grid.Column="2" Margin="0,4,0,0" />
-                <TextBlock Grid.Row="2" Foreground="{StaticResource TextGedimmt}" Margin="0,4,0,0" Text="Einstellungen" />
+                <TextBlock Grid.Row="2" Foreground="{DynamicResource TextGedimmt}" Margin="0,4,0,0" Text="Einstellungen" />
                 <TextBlock x:Name="EinstellungenWert" Grid.Row="2" Grid.Column="2" Margin="0,4,0,0" TextWrapping="Wrap" />
-                <TextBlock Grid.Row="3" Foreground="{StaticResource TextGedimmt}" Margin="0,4,0,0" Text="Projekt" />
+                <TextBlock Grid.Row="3" Foreground="{DynamicResource TextGedimmt}" Margin="0,4,0,0" Text="Projekt" />
                 <TextBlock Grid.Row="3" Grid.Column="2" Margin="0,4,0,0">
                     <Hyperlink NavigateUri="https://github.com/wikischwemler-ops/PhoMiniPrint" RequestNavigate="Link_RequestNavigate"
-                               Foreground="{StaticResource AkzentHell}">github.com/wikischwemler-ops/PhoMiniPrint</Hyperlink>
+                               Foreground="{DynamicResource Akzent}">github.com/wikischwemler-ops/PhoMiniPrint</Hyperlink>
                 </TextBlock>
             </Grid>
         </Border>
@@ -48,9 +48,9 @@
         <Border x:Name="AktualisierungKarte" Style="{StaticResource Karte}" Margin="0,0,0,14">
             <StackPanel>
                 <TextBlock x:Name="AktualisierungText" TextWrapping="Wrap"
-                           Foreground="{StaticResource TextGedimmt}" Text="Sucht auf GitHub nach einer neueren Version." />
+                           Foreground="{DynamicResource TextGedimmt}" Text="Sucht auf GitHub nach einer neueren Version." />
                 <ProgressBar x:Name="DownloadBalken" Height="4" Margin="0,10,0,0" Minimum="0" Maximum="1" Visibility="Collapsed"
-                             Foreground="{StaticResource Akzent}" Background="{StaticResource Linie}" BorderThickness="0" />
+                             Foreground="{DynamicResource Akzent}" Background="{DynamicResource Linie}" BorderThickness="0" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
                     <Button x:Name="PruefenKnopf" Padding="14,6" Margin="10,0,0,0"
                             Content="Nach Updates suchen" Click="Pruefen_Click" ToolTip="Fragt GitHub nach einer neueren Version" />

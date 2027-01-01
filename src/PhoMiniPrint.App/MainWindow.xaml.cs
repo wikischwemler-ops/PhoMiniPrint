@@ -53,7 +53,9 @@ public partial class MainWindow : Window
         Closed += (_, _) => _drucker.Dispose();
         _drucker.Starten();
 
+        Farbwelt.Anwenden(_einstellungen.Modus, _einstellungen.Farbthema);
         InitializeComponent();
+        Farbwelt.TitelleisteSetzen(this);
         _ = new Bildschirmpassung(this, Entwurf);
         _verbindungsuhr.Tick += (_, _) => VerbindungszeitText.Text = Druckerstatus.VerbindungszeitText(Druckerstatus.SeitProgrammstart);
         _verbindungsuhr.Start();
@@ -136,6 +138,33 @@ public partial class MainWindow : Window
         }
     }
 
+    // ---------- Hell, Dunkel und Farbthema ----------
+
+    private void MenueAnsicht_Geoeffnet(object sender, RoutedEventArgs e)
+    {
+        MenueAnsicht.Items.Clear();
+        Eintrag("_Hell", Farbwelt.Modus == ThemePalettes.LightMode, ThemePalettes.LightMode, Farbwelt.Farbthema);
+        Eintrag("_Dunkel", Farbwelt.Modus == ThemePalettes.DarkMode, ThemePalettes.DarkMode, Farbwelt.Farbthema);
+        Eintrag("Wie _Windows", Farbwelt.Modus == ThemePalettes.SystemMode, ThemePalettes.SystemMode, Farbwelt.Farbthema);
+        MenueAnsicht.Items.Add(new Separator());
+        foreach (var thema in ThemePalettes.All)
+        {
+            Eintrag(Farbwelt.Name(thema.Id), Farbwelt.Farbthema == thema.Id, Farbwelt.Modus, thema.Id);
+        }
+
+        void Eintrag(string text, bool gewaehlt, string modus, string farbthema)
+        {
+            var eintrag = new MenuItem { Header = text, IsChecked = gewaehlt };
+            eintrag.Click += (_, _) =>
+            {
+                Farbwelt.Anwenden(modus, farbthema);
+                _einstellungen = _einstellungen with { Modus = modus, Farbthema = farbthema };
+                EinstellungenSpeichern();
+            };
+            MenueAnsicht.Items.Add(eintrag);
+        }
+    }
+
     // ---------- Etikett und Felder ----------
 
     private static void FeldEinrichten(TextBox feld, Action uebernehmen)
@@ -157,7 +186,7 @@ public partial class MainWindow : Window
     {
         var text = feld.Text.Trim().Replace("mm", string.Empty, StringComparison.OrdinalIgnoreCase).Trim().Replace('.', ',');
         var ok = double.TryParse(text, NumberStyles.Float, Deutsch, out wert) && wert >= 0 && wert <= 10000;
-        feld.BorderBrush = ok ? (Brush)Application.Current.FindResource("Linie") : (Brush)Application.Current.FindResource("Fehler");
+        feld.SetResourceReference(BorderBrushProperty, ok ? "Linie" : "Fehler");
         return ok;
     }
 
@@ -664,13 +693,13 @@ public partial class MainWindow : Window
             Verbindungszustand.Verbindet => ("Verbinde mit dem Drucker …", "TextGedimmt"),
             _ => (status.Name is null ? "Kein gekoppelter T02 gefunden" : $"{name} nicht verbunden – bitte einschalten", "Fehler"),
         };
-        DruckerPunkt.Fill = (Brush)FindResource(farbe);
+        DruckerPunkt.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, farbe);
 
         var verbunden = status.Zustand is Verbindungszustand.Bereit or Verbindungszustand.Druckt;
         Statuswerte.Visibility = verbunden ? Visibility.Visible : Visibility.Collapsed;
         AkkuBalken.Prozent = status.AkkuProzent;
         AkkuText.Text = status.AkkuProzent is { } akku ? $"{akku} %" : "–";
-        AkkuText.Foreground = status.AkkuProzent is < 20 ? (Brush)FindResource("Akzent") : (Brush)FindResource("Text");
+        AkkuText.SetResourceReference(TextBlock.ForegroundProperty, status.AkkuProzent is < 20 ? "Warnung" : "Text");
         (PapierText.Text, var papierFarbe) = (status.Papier, status.Ueberhitzt) switch
         {
             (_, true) => ("Drucker überhitzt", "Fehler"),
@@ -678,7 +707,7 @@ public partial class MainWindow : Window
             (Papierzustand.Ok, _) => ("Papier ok", "Text"),
             _ => ("–", "TextGedimmt"),
         };
-        PapierText.Foreground = (Brush)FindResource(papierFarbe);
+        PapierText.SetResourceReference(TextBlock.ForegroundProperty, papierFarbe);
         QualitaetBalken.Prozent = status.VerbindungsqualitaetProzent;
         QualitaetText.Text = status.VerbindungsqualitaetProzent is { } q ? $"{q} %" : "–";
         Aktualisieren();
@@ -688,7 +717,7 @@ public partial class MainWindow : Window
     private void StatusSetzen(string text, string farbe)
     {
         StatusText.Text = text;
-        StatusText.Foreground = (Brush)FindResource(farbe == "Erfolg" ? "TextGedimmt" : farbe);
+        StatusText.SetResourceReference(TextBlock.ForegroundProperty, farbe == "Erfolg" ? "TextGedimmt" : farbe);
     }
 
     private async void Drucken_Click(object sender, RoutedEventArgs e)

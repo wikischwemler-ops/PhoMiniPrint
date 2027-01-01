@@ -10,6 +10,7 @@ Windows program that prints pictures and text in exact size on the Phomemo T02 m
 - Rotate and fit pictures, set margins, remove the background
 - Text with symbols
 - Connects as soon as the printer is switched on
+- Seventeen colour themes, each light and dark
 - MCP server, so AI assistants can design and print labels
 
 ## Install

@@ -20,6 +20,7 @@ public partial class InfoFenster : Window
     public InfoFenster(bool updateSuchen = false)
     {
         InitializeComponent();
+        Farbwelt.TitelleisteSetzen(this);
         Bildschirmpassung.Dialog(this, MainWindow.Entwurf);
         var assembly = typeof(InfoFenster).Assembly;
         var version = Programmversion.Von(assembly);
@@ -112,6 +113,6 @@ public partial class InfoFenster : Window
     private void StatusSetzen(string text, string? farbe)
     {
         AktualisierungText.Text = text;
-        AktualisierungText.Foreground = (System.Windows.Media.Brush)FindResource(farbe ?? "TextGedimmt");
+        AktualisierungText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, farbe ?? "TextGedimmt");
     }
 }

@@ -9,7 +9,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RepeatButton">
-                        <Border Height="10" CornerRadius="5,0,0,5" Background="{StaticResource Akzent}" />
+                        <Border Height="10" CornerRadius="5,0,0,5" Background="{DynamicResource Akzent}" />
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -20,7 +20,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RepeatButton">
-                        <Border Height="10" CornerRadius="0,5,5,0" Background="#3A414C" />
+                        <Border Height="10" CornerRadius="0,5,5,0" Background="{DynamicResource Linie}" />
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -31,11 +31,11 @@
                     <ControlTemplate TargetType="Thumb">
                         <Grid Width="22" Height="22">
                             <Ellipse Fill="Black" Opacity="0.35" Margin="0,2,0,-2" />
-                            <Ellipse x:Name="Knopf" Fill="White" Stroke="{StaticResource Akzent}" StrokeThickness="4" />
+                            <Ellipse x:Name="Knopf" Fill="White" Stroke="{DynamicResource Akzent}" StrokeThickness="4" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsDragging" Value="True">
-                                <Setter TargetName="Knopf" Property="Fill" Value="#FFE3D3" />
+                                <Setter TargetName="Knopf" Property="Fill" Value="{DynamicResource FlaecheHell}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -63,8 +63,8 @@
         <Grid>
             <TextBlock x:Name="TitelText" VerticalAlignment="Bottom" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,4" />
             <TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom">
-                <Run x:Name="ZahlText" FontSize="28" FontWeight="Bold" Foreground="{StaticResource Akzent}" Text="50" />
-                <Run FontSize="15" Foreground="{StaticResource TextGedimmt}" Text="%" />
+                <Run x:Name="ZahlText" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource Akzent}" Text="50" />
+                <Run FontSize="15" Foreground="{DynamicResource TextGedimmt}" Text="%" />
             </TextBlock>
         </Grid>
 
@@ -87,7 +87,7 @@
             <Grid Height="12" Margin="11,3,11,0" x:Name="SchwelleFlaeche" Background="White">
                 <Rectangle x:Name="SchwelleBalken" Fill="Black" HorizontalAlignment="Left" />
             </Grid>
-            <TextBlock Foreground="{StaticResource TextGedimmt}" FontSize="11" Margin="11,4,0,0"
+            <TextBlock Foreground="{DynamicResource TextGedimmt}" FontSize="11" Margin="11,4,0,0"
                        Text="oben Graustufen, unten so wird gedruckt" />
         </StackPanel>
 
