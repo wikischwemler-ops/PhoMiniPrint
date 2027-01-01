@@ -79,6 +79,7 @@ public partial class MainWindow : Window
         }
 
         EinstellungenAnzeigen();
+        DesignMenueEinrichten();
 
         foreach (var feld in new[] { LaengeFeld, RandLinksFeld, RandRechtsFeld, RandObenFeld, RandUntenFeld })
         {
@@ -140,29 +141,22 @@ public partial class MainWindow : Window
 
     // ---------- Hell, Dunkel und Farbthema ----------
 
-    private void MenueAnsicht_Geoeffnet(object sender, RoutedEventArgs e)
+    /// <summary>Menü „Design“; F12 nimmt das nächste. Die Wahl gilt und bleibt sofort.</summary>
+    private void DesignMenueEinrichten()
     {
-        MenueAnsicht.Items.Clear();
-        Eintrag("_Hell", Farbwelt.Modus == ThemePalettes.LightMode, ThemePalettes.LightMode, Farbwelt.Farbthema);
-        Eintrag("_Dunkel", Farbwelt.Modus == ThemePalettes.DarkMode, ThemePalettes.DarkMode, Farbwelt.Farbthema);
-        Eintrag("Wie _Windows", Farbwelt.Modus == ThemePalettes.SystemMode, ThemePalettes.SystemMode, Farbwelt.Farbthema);
-        MenueAnsicht.Items.Add(new Separator());
-        foreach (var thema in ThemePalettes.All)
-        {
-            Eintrag(Farbwelt.Name(thema.Id), Farbwelt.Farbthema == thema.Id, Farbwelt.Modus, thema.Id);
-        }
-
-        void Eintrag(string text, bool gewaehlt, string modus, string farbthema)
-        {
-            var eintrag = new MenuItem { Header = text, IsChecked = gewaehlt };
-            eintrag.Click += (_, _) =>
+        var menue = new DesignMenu(
+            () => (Farbwelt.Modus, Farbwelt.Farbthema),
+            (modus, farbthema) =>
             {
                 Farbwelt.Anwenden(modus, farbthema);
                 _einstellungen = _einstellungen with { Modus = modus, Farbthema = farbthema };
                 EinstellungenSpeichern();
-            };
-            MenueAnsicht.Items.Add(eintrag);
-        }
+            },
+            () => Farbwelt.IstDunkel,
+            Farbwelt.Name,
+            (deutsch, _) => deutsch);
+        MenueDesign.Click += (_, _) => menue.Open(MenueDesign);
+        menue.Keys(this);
     }
 
     // ---------- Etikett und Felder ----------
